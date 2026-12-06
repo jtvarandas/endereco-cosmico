@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="pt-PT" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Endereço Cósmico</title>
+<meta name="description" content="Aplicação interativa de Físico-Química (7.º ano): A Localização da Terra no Espaço — o nosso endereço cósmico.">
+<!--
+  ====================================================================
+  O NOSSO ENDEREÇO CÓSMICO  ·  Físico-Química, 7.º ano
+  Ficheiro único (HTML + CSS + JavaScript), sem dependências externas:
+  funciona offline, em qualquer navegador e em Claude Artifacts.
+  Todas as ilustrações são SVG gerado por código (sem imagens externas).
+
+  Estrutura do ficheiro
+    1. <style>   temas, componentes, animações
+    2. <body>    esqueleto dos 3 módulos
+    3. JavaScript  dados → ilustrações SVG → Módulo 1 → Módulo 2 → Módulo 3
+  ====================================================================
+-->
+<style>
+/* =====================================================================
+   1. VARIÁVEIS DE TEMA
+   Três temas: escuro (por omissão), claro (creme, bom para dislexia)
+   e alto contraste. Todas as cores da interface vêm daqui.
+   ===================================================================== */
+:root {
+  --fs: 18px;                                   /* tamanho base do texto (A− / A+) */
+  --font: "Atkinson Hyperlegible", "Lexend", "Segoe UI", "Helvetica Neue", Verdana, system-ui, -apple-system, sans-serif;
+  --bg: #0a1030;
+  --bg-grad: radial-gradient(1100px 560px at 85% -8%, #22358a55, transparent 60%),
+             radial-gradient(900px 500px at -10% 8%, #5a1f7a44, transparent 60%);
+  --surface: #141c45;
+  --surface2: #1c2759;
+  --ink: #f5f7ff;
+  --ink2: #c9d1f5;
+  --line: #3d4a96;
+  --accent: #ffd04d;
+  --accent-ink: #231900;
+  --link: #8cc8ff;
+  --ok: #47d8a0;   --ok-bg: #0e3b30;   --ok-ink: #dcfff1;
+  --try: #ffb15c;  --try-bg: #432c0f;  --try-ink: #ffeacf;
+  --info: #7ec0ff; --info-bg: #12305a; --info-ink: #e3f1ff;
+  --stage-bg: #040716;
+  --focus: #ffd04d;
+  --shadow: 0 8px 28px #0007;
+  --r: 18px;
+  --bw: 2px;
+  --dur: 1.4s;                                   /* duração da transição de escala */
+}
+:root[data-theme="light"] {
+  --bg: #f8f4ea; --bg-grad: none;
+  --surface: #ffffff; --surface2: #efe9d8;
+  --ink: #16213e; --ink2: #39446a; --line: #b9b095;
+  --accent: #1d4ed8; --accent-ink: #ffffff; --link: #1d4ed8;
+  --ok: #0f7a52;  --ok-bg: #dcf5ea;  --ok-ink: #0b3d2a;
+  --try: #a55400; --try-bg: #ffeed9; --try-ink: #4a2600;
+  --info: #1d4ed8; --info-bg: #e3ecff; --info-ink: #10285e;
+  --focus: #1d4ed8; --shadow: 0 6px 20px #2a2a4a24;
+}
+:root[data-theme="contrast"] {
+  --bg: #000; --bg-grad: none;
+  --surface: #000; --surface2: #121212;
+  --ink: #fff; --ink2: #fff; --line: #fff;
+  --accent: #ffe600; --accent-ink: #000; --link: #7fe0ff;
+  --ok: #00ff9c;  --ok-bg: #00261a;  --ok-ink: #fff;
+  --try: #ffb000; --try-bg: #2a1a00; --try-ink: #fff;
+  --info: #7fe0ff; --info-bg: #00202b; --info-ink: #fff;
+  --focus: #ffe600; --bw: 3px; --shadow: none;
+}
+
+/* =====================================================================
+   2. BASE
+   ===================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: var(--fs); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; font-family: var(--font); color: var(--ink); line-height: 1.6;
+  background-color: var(--bg); background-image: var(--bg-grad); background-attachment: fixed;
+  min-height: 100vh;
+}
+/* Modo "letra para dislexia": fonte larga + espaçamento generoso, sem justificação */
+html.dys { --font: "OpenDyslexic", "Lexend", Verdana, "Trebuchet MS", sans-serif; }
+html.dys body { letter-spacing: .045em; word-spacing: .14em; line-height: 1.9; }
+h1, h2, h3, h4 { line-height: 1.25; margin: 0 0 .4em; }
+h2 { font-size: 1.55rem; } h3 { font-size: 1.25rem; } h4 { font-size: 1.05rem; }
+p { margin: .45em 0; }
+a { color: var(--link); }
+small { font-size: .85em; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: -999px; top: 0; background: var(--accent); color: var(--accent-ink); padding: .6rem 1rem; z-index: 99; }
+.skip:focus { left: 8px; top: 8px; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+[hidden] { display: none !important; }
+
+/* =====================================================================
+   3. BOTÕES (alvos tácteis grandes: mínimo 52 px)
+   ===================================================================== */
+.btn {
+  min-height: 52px; padding: .55rem 1.1rem; border-radius: 14px; cursor: pointer;
+  border: var(--bw) solid var(--line); background: var(--surface2); font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  touch-action: manipulation; transition: background .15s, border-color .15s, transform .1s;
+}
+.btn:hover { border-color: var(--accent); }
+.btn:active { transform: scale(.98); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.big { min-height: 60px; font-size: 1.05rem; padding-inline: 1.4rem; }
+.btn[disabled], .btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+.btn[aria-checked="true"], .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+/* =====================================================================
+   4. CABEÇALHO, ACESSIBILIDADE E SEPARADORES
+   ===================================================================== */
+.top { border-bottom: var(--bw) solid var(--line); background: linear-gradient(180deg, #ffffff08, transparent); }
+.top-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.2rem; padding: .9rem 16px; max-width: 1180px; margin: 0 auto; }
+.brand { display: flex; align-items: center; gap: .8rem; }
+.logo { font-size: 2.4rem; }
+.brand h1 { font-size: 1.5rem; margin: 0; }
+.sub { margin: 0; color: var(--ink2); font-size: .9rem; }
+.top-tools { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.pts { padding: .45rem .95rem; border-radius: 99px; background: var(--surface2); border: var(--bw) solid var(--line); font-weight: 700; white-space: nowrap; }
+.pts b { color: var(--accent); font-size: 1.15em; }
+:root[data-theme="light"] .pts b { color: var(--accent); }
+.pts.bump { animation: bump .6s ease; }
+@keyframes bump { 30% { transform: scale(1.12); } }
+
+.a11y { max-width: 1180px; margin: 0 auto; padding: 0 16px 1rem; }
+.a11y-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .8rem; }
+.a11y fieldset { border: var(--bw) solid var(--line); border-radius: 14px; padding: .6rem .8rem .8rem; background: var(--surface); margin: 0; }
+.a11y legend { font-weight: 700; padding: 0 .4rem; color: var(--ink2); }
+.seg { display: flex; flex-wrap: wrap; gap: .4rem; }
+.seg .btn { flex: 1 1 auto; min-height: 48px; padding: .3rem .7rem; }
+.fs-row { display: flex; align-items: center; gap: .6rem; }
+.fs-row output { min-width: 4ch; text-align: center; font-weight: 700; }
+
+.tabs [role="tab"] .sm { display: none; }
+.tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; max-width: 1180px; margin: 1rem auto 0; padding: 0 16px; }
+.tabs [role="tab"] {
+  display: flex; align-items: center; gap: .7rem; text-align: left; padding: .7rem 1rem; min-height: 68px;
+  border-radius: 16px; border: var(--bw) solid var(--line); background: var(--surface); cursor: pointer; touch-action: manipulation;
+}
+.tabs [role="tab"] .ti { font-size: 1.9rem; }
+.tabs [role="tab"] b { display: block; font-size: 1.02rem; }
+.tabs [role="tab"] small { display: block; color: var(--ink2); line-height: 1.25; }
+.tabs [role="tab"][aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.tabs [role="tab"][aria-selected="true"] small { color: inherit; opacity: .85; }
+
+main { max-width: 1180px; margin: 0 auto; padding: 1rem 16px 2rem; }
+.panel { animation: rise .45s ease both; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+.intro { margin-bottom: 1rem; }
+.lead { color: var(--ink2); max-width: 70ch; }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+.chip { padding: .25rem .8rem; border-radius: 99px; background: var(--surface2); border: var(--bw) solid var(--line); font-size: .85rem; font-weight: 700; }
+.chip.done { background: var(--ok-bg); color: var(--ok-ink); border-color: var(--ok); }
+
+.card { background: var(--surface); border: var(--bw) solid var(--line); border-radius: var(--r); padding: 1rem 1.15rem; box-shadow: var(--shadow); }
+.card + .card { margin-top: .9rem; }
+
+/* =====================================================================
+   5. LEITURA FÁCIL — alterna blocos completos / blocos curtos com pictogramas
+   ===================================================================== */
+.easy-only { display: none !important; }
+body.easy .easy-only { display: block !important; }
+body.easy ul.easy-only.pict { display: grid !important; }
+body.easy .full-only, body.easy .hide-easy { display: none !important; }
+ul.pict { list-style: none; padding: 0; margin: .4rem 0; display: grid; gap: .5rem; }
+ul.pict li { display: flex; align-items: center; gap: .8rem; font-size: 1.15rem; padding: .55rem .8rem; background: var(--surface2); border-radius: 14px; }
+ul.pict .pic { font-size: 1.9rem; line-height: 1; flex: none; }
+body.easy { --fs-boost: 1; }
+body.easy .lead { font-size: 1.1rem; }
+
+/* =====================================================================
+   6. MÓDULO 1 — ZOOM CÓSMICO
+   ===================================================================== */
+.zoom-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+@media (max-width: 920px) { .zoom-grid { grid-template-columns: 1fr; } }
+.stage { position: relative; aspect-ratio: 1 / 1; width: 100%; max-width: 640px; margin-inline: auto; overflow: hidden;
+  border-radius: 26px; background: var(--stage-bg); border: var(--bw) solid var(--line); box-shadow: var(--shadow); }
+.stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.stage-tag { position: absolute; left: 12px; top: 12px; padding: .35rem .9rem; border-radius: 99px; background: #050818d9; color: #fff; font-weight: 700; border: 2px solid #ffffff55; font-size: .95rem; }
+.scalebar { position: absolute; left: 14px; bottom: 12px; color: #fff; font-size: .85rem; font-weight: 700; display: flex; flex-direction: column; gap: 3px; background: #050818c0; padding: .3rem .6rem; border-radius: 10px; }
+.scalebar i { display: block; height: 7px; border: 2px solid #fff; border-top: none; }
+.scalebar.warn { color: #ffd8a0; }
+
+/* Cada nível é uma camada <g>. A transição de escala (zoom) é feita só com CSS. */
+.layer { transition: transform var(--dur) cubic-bezier(.65, 0, .35, 1), opacity calc(var(--dur) * .85) ease; }
+.notrans .layer { transition: none !important; }
+.layer.off { visibility: hidden; transition: transform var(--dur) cubic-bezier(.65, 0, .35, 1), opacity calc(var(--dur) * .85) ease, visibility 0s linear var(--dur); }
+.sl { font: 700 19px var(--font); fill: #fff; paint-order: stroke; stroke: #050818; stroke-width: 5px; stroke-linejoin: round; }
+.ss { font: 600 15px var(--font); fill: #e8eeff; paint-order: stroke; stroke: #050818; stroke-width: 4px; stroke-linejoin: round; }
+.ping { transform-box: fill-box; transform-origin: center; animation: ping 2.6s ease-out infinite; }
+@keyframes ping { 0% { transform: scale(.7); opacity: .95; } 80%, 100% { transform: scale(2.6); opacity: 0; } }
+.tw { animation: tw 5s ease-in-out infinite; }
+@keyframes tw { 50% { opacity: .25; } }
+.spin { transform-origin: 300px 300px; animation: spin 240s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.glow { animation: glow 6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes glow { 50% { transform: scale(1.06); opacity: .8; } }
+
+.controls { display: grid; gap: .7rem; margin-top: .9rem; }
+.ctrl-row { display: flex; gap: .6rem; align-items: center; }
+.ctrl-row .btn { flex: 1 1 0; }
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: transparent; cursor: pointer; touch-action: pan-y; }
+input[type="range"]::-webkit-slider-runnable-track { height: 12px; border-radius: 99px; background: linear-gradient(90deg, #3aa0ff, #a06bff, #ff8a5c); border: 2px solid var(--line); }
+input[type="range"]::-moz-range-track { height: 12px; border-radius: 99px; background: linear-gradient(90deg, #3aa0ff, #a06bff, #ff8a5c); border: 2px solid var(--line); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 40px; height: 40px; margin-top: -16px; border-radius: 50%; background: var(--accent); border: 4px solid #fff; box-shadow: 0 2px 8px #0008; }
+input[type="range"]::-moz-range-thumb { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); border: 4px solid #fff; }
+.dots { display: grid; grid-template-columns: repeat(7, 1fr); gap: .35rem; }
+.dots button { min-height: 62px; padding: .25rem .1rem; border-radius: 12px; border: var(--bw) solid var(--line); background: var(--surface); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; touch-action: manipulation; }
+.dots button .di { font-size: 1.35rem; line-height: 1.1; }
+.dots button .dn { font-size: .72rem; line-height: 1.1; text-align: center; color: var(--ink2); }
+.dots button[aria-current="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.dots button[aria-current="true"] .dn { color: inherit; font-weight: 700; }
+.dots button.seen::after { content: "✓"; font-size: .7rem; color: var(--ok); }
+.dots button[aria-current="true"].seen::after { color: var(--accent-ink); }
+@media (max-width: 560px) { .dots .dn { display: none; } .dots button { min-height: 52px; } }
+
+.sheet { animation: rise .5s ease both; }
+.sheet h3 { display: flex; align-items: center; gap: .6rem; font-size: 1.5rem; }
+.sheet h3 .big { font-size: 2.1rem; }
+.nivel { color: var(--ink2); font-size: .9rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+.facts { display: grid; gap: .55rem; margin: .8rem 0; }
+.fact { display: grid; grid-template-columns: auto 1fr; column-gap: .8rem; padding: .7rem .9rem; border-radius: 14px; background: var(--surface2); }
+.fact .ic { font-size: 1.7rem; grid-row: span 2; align-self: center; }
+.fact .fk { font-weight: 700; color: var(--ink2); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; }
+.fact .fv { font-size: 1.05rem; }
+.chain { display: flex; }
+.chain i { font-style: normal; color: var(--ink2); }
+.chain { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .3rem; }
+.chain span { padding: .15rem .65rem; border-radius: 99px; border: 2px solid var(--line); font-size: .9rem; color: var(--ink2); }
+.chain span.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 800; }
+.mf { display: grid; gap: .5rem; margin: .8rem 0; }
+.mf > div { padding: .7rem .9rem; border-radius: 14px; border: var(--bw) solid; }
+.mf .mito { background: var(--try-bg); color: var(--try-ink); border-color: var(--try); }
+.mf .facto { background: var(--ok-bg); color: var(--ok-ink); border-color: var(--ok); }
+.mf b { display: block; font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; }
+.sabias { padding: .7rem .9rem; border-radius: 14px; background: var(--info-bg); color: var(--info-ink); border: var(--bw) solid var(--info); margin: .8rem 0; }
+.escala-note { font-size: .92rem; color: var(--ink2); border-left: 4px solid var(--line); padding-left: .8rem; margin: .8rem 0; }
+
+/* Etiqueta postal ("morada") com margens de correio aéreo */
+.airmail { padding: 9px; border-radius: 8px; margin-top: .8rem;
+  background: repeating-linear-gradient(135deg, #d9453f 0 14px, #ffffff 14px 28px, #2d5bd6 28px 42px, #ffffff 42px 56px); }
+.addr { background: #fffaf0; color: #2a2418; padding: .8rem 1rem; border-radius: 4px; font-family: Georgia, "Times New Roman", serif; }
+.addr h4 { margin: 0 0 .3rem; font-family: var(--font); font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: #7a6a48; }
+.addr ol { list-style: none; margin: 0; padding: 0; }
+.addr li { padding: .1rem 0; font-size: 1.05rem; transition: opacity .6s; }
+.addr li.future { opacity: .22; }
+.addr li.now { font-weight: 800; background: #ffe58a; margin-inline: -.4rem; padding-inline: .4rem; border-radius: 4px; }
+
+.ruler { margin-top: .8rem; }
+.ruler .rbar { position: relative; height: 84px; margin: .3rem .5rem; border-bottom: 3px solid var(--ink2); }
+.ruler .tick { position: absolute; bottom: -3px; width: 2px; height: 12px; background: var(--ink2); }
+.ruler .pt { position: absolute; bottom: 8px; transform: translateX(-50%); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: .8rem; font-weight: 800; background: var(--surface2); border: 2px solid var(--line); color: var(--ink); }
+.ruler .pt.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); transform: translateX(-50%) scale(1.25); z-index: 2; }
+.ruler .pt.up { bottom: 40px; }
+.ruler .pt.up::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; height: 14px; margin-left: -1px; background: var(--line); }
+.ruler small { color: var(--ink2); }
+
+/* =====================================================================
+   7. MÓDULO 2 — MÁQUINA DO TEMPO DA LUZ
+   ===================================================================== */
+.astros { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .6rem; margin: .8rem 0 1rem; }
+.astro { position: relative; display: flex; flex-direction: column; align-items: center; gap: .1rem; min-height: 104px; padding: .6rem .5rem; border-radius: 16px; cursor: pointer; text-align: center;
+  border: var(--bw) solid var(--line); background: var(--surface); touch-action: manipulation; }
+.astro .ai { font-size: 2.2rem; line-height: 1.1; }
+.astro b { font-size: .98rem; }
+.astro small { color: var(--ink2); }
+.astro[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.astro[aria-pressed="true"] small { color: inherit; }
+.astro.done::after { content: "✓"; position: absolute; right: 8px; top: 4px; font-weight: 900; color: var(--ok); font-size: 1.1rem; }
+.astro.done[aria-pressed="true"]::after { color: var(--accent-ink); }
+.empty { text-align: center; padding: 2rem 1rem; color: var(--ink2); }
+.empty .ei { font-size: 3rem; }
+
+.sim { background: var(--stage-bg); border-radius: 20px; border: var(--bw) solid var(--line); overflow: hidden; color: #fff; }
+.sim svg { display: block; width: 100%; height: auto; }
+.sim-hud { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; align-items: center; padding: .6rem 1rem .9rem; }
+.clock { font-size: 1.5rem; font-weight: 800; color: #ffd04d; font-variant-numeric: tabular-nums; }
+.sim-hud small { color: #c9d1f5; }
+.sim-legend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem .8rem; padding: .1rem 1rem .6rem; font-weight: 700; font-size: .95rem; }
+.sim-legend .dist { color: #ffd04d; }
+.arrive-msg { padding: 0 1rem .9rem; font-weight: 800; color: #ffd04d; }
+.simbar { height: 8px; background: #ffffff22; margin: 0 1rem; border-radius: 9px; overflow: hidden; }
+.simbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffd04d, #ff8a5c); }
+.sim-ctrl { display: flex; flex-wrap: wrap; gap: .6rem; margin: .8rem 0; }
+.burst { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.burst.on { animation: burst 1.2s ease-out forwards; }
+@keyframes burst { 0% { opacity: 1; transform: scale(.4); } 100% { opacity: 0; transform: scale(1.6); } }
+.arrive { opacity: 0; transition: opacity .6s; }
+.arrive.on { opacity: 1; }
+
+.calc { display: grid; gap: .5rem; }
+.calc .row { display: flex; flex-wrap: wrap; gap: .3rem 1rem; align-items: baseline; padding: .55rem .8rem; background: var(--surface2); border-radius: 12px; }
+.calc .row b { min-width: 7.5ch; color: var(--ink2); }
+.calc .res { background: var(--ok-bg); color: var(--ok-ink); border: var(--bw) solid var(--ok); font-weight: 700; }
+.calc .res.hid { background: var(--surface2); color: var(--ink2); border: var(--bw) dashed var(--line); }
+table.cmp { width: 100%; border-collapse: collapse; margin-top: .4rem; font-size: .95rem; }
+table.cmp th, table.cmp td { text-align: left; padding: .45rem .5rem; border-bottom: 1px solid var(--line); }
+table.cmp th { color: var(--ink2); font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+
+.q { margin-top: .6rem; }
+.q h4 { font-size: 1.12rem; }
+.q .tag { display: inline-block; font-size: .75rem; font-weight: 800; padding: .1rem .6rem; border-radius: 99px; background: var(--accent); color: var(--accent-ink); margin-bottom: .3rem; text-transform: uppercase; letter-spacing: .05em; }
+.opts { display: grid; gap: .55rem; margin: .6rem 0; }
+.opt { display: flex; gap: .7rem; align-items: center; text-align: left; min-height: 58px; padding: .6rem .9rem; border-radius: 14px; border: var(--bw) solid var(--line); background: var(--surface2); cursor: pointer; font-weight: 600; touch-action: manipulation; }
+.opt:hover:not([disabled]) { border-color: var(--accent); }
+.opt .ol { flex: none; width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 2px solid var(--line); font-weight: 800; }
+.opt.ok { background: var(--ok-bg); color: var(--ok-ink); border-color: var(--ok); }
+.opt.ok .ol { background: var(--ok); color: #00241a; border-color: var(--ok); }
+.opt.no { background: var(--try-bg); color: var(--try-ink); border-color: var(--try); }
+.opt.no .ol { background: var(--try); color: #2a1600; border-color: var(--try); }
+.opt[disabled] { cursor: default; }
+.fb { margin: .6rem 0; padding: .75rem 1rem; border-radius: 14px; border: var(--bw) solid; animation: rise .35s ease both; }
+.fb.ok { background: var(--ok-bg); color: var(--ok-ink); border-color: var(--ok); }
+.fb.try { background: var(--try-bg); color: var(--try-ink); border-color: var(--try); }
+.fb.info { background: var(--info-bg); color: var(--info-ink); border-color: var(--info); }
+.fb b.t { display: block; margin-bottom: .15rem; }
+.fb ul { margin: .3rem 0 0; padding-left: 1.2rem; }
+.fb li { margin: .25rem 0; }
+
+/* =====================================================================
+   8. MÓDULO 3 — DESAFIO DO CARTEIRO CÓSMICO
+   ===================================================================== */
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin: .8rem 0; }
+.modes button { min-height: 72px; padding: .6rem 1rem; border-radius: 16px; border: var(--bw) solid var(--line); background: var(--surface); cursor: pointer; text-align: left; touch-action: manipulation; display: flex; gap: .7rem; align-items: center; }
+.modes button .mi { font-size: 1.9rem; }
+.modes button small { display: block; color: var(--ink2); line-height: 1.25; }
+.modes button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.modes button[aria-pressed="true"] small { color: inherit; }
+@media (max-width: 560px) { .modes { grid-template-columns: 1fr; } }
+
+.order { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+@media (max-width: 820px) { .order { grid-template-columns: 1fr; } }
+.slots { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+.slot { position: relative; display: flex; align-items: center; gap: .6rem; min-height: 66px; padding: .35rem .6rem; border-radius: 14px; border: var(--bw) dashed var(--line); background: var(--surface); transition: background .15s, border-color .15s; }
+.slot .sn { flex: none; width: 2.2rem; height: 2.2rem; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: var(--surface2); border: 2px solid var(--line); }
+.slot .sh { font-size: .72rem; font-weight: 700; color: var(--ink2); position: absolute; right: .8rem; top: -.72rem; background: var(--bg); padding: 0 .45rem; border-radius: 6px; line-height: 1.3; }
+.slot .sh:empty { display: none; }
+.slot.over, .slot.target { background: var(--info-bg); border-color: var(--info); border-style: solid; }
+button.sempty { flex: 1; min-height: 44px; background: none; border: none; padding: 0 .4rem; font: inherit; font-size: .92rem; color: var(--ink2); text-align: left; cursor: pointer; }
+.pool { display: flex; flex-wrap: wrap; gap: .5rem; min-height: 90px; padding: .6rem; border-radius: 14px; border: var(--bw) dashed var(--line); background: var(--surface); align-content: flex-start; }
+.pool.over { background: var(--info-bg); border-color: var(--info); }
+.pool .pe { color: var(--ink2); padding: .6rem; }
+.ocard { display: inline-flex; align-items: center; gap: .55rem; min-height: 54px; padding: .35rem .8rem .35rem .55rem; border-radius: 14px; cursor: grab; text-align: left; font-weight: 700;
+  border: var(--bw) solid var(--line); background: var(--surface2); touch-action: none; user-select: none; -webkit-user-select: none; }
+.ocard .oi { font-size: 1.6rem; line-height: 1; }
+.ocard .ot { display: flex; flex-direction: column; line-height: 1.2; }
+.ocard .ot small { font-weight: 600; color: var(--ink2); }
+.ocard.sel { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 40%, transparent); }
+.slot .ocard { flex: 1; }
+.ocard.locked { background: var(--ok-bg); color: var(--ok-ink); border-color: var(--ok); cursor: default; touch-action: auto; }
+.ocard.locked small { color: inherit; }
+.ocard.locked::after { content: "✓"; margin-left: auto; font-weight: 900; color: var(--ok); }
+.ocard.dragging { opacity: .35; }
+.ghost { position: fixed; z-index: 1000; pointer-events: none; box-shadow: 0 12px 30px #000a; transform: scale(1.04) rotate(-1.5deg); background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.ghost small { color: inherit; }
+.og-bar { display: flex; flex-wrap: wrap; gap: .6rem; margin: .8rem 0; align-items: center; }
+.stepbar { display: flex; gap: .3rem; margin: .3rem 0 .6rem; }
+.stepbar i { flex: 1; height: 8px; border-radius: 9px; background: var(--surface2); border: 1px solid var(--line); }
+.stepbar i.on { background: var(--accent); border-color: var(--accent); }
+.stepbar i.cur { background: var(--info); border-color: var(--info); }
+
+.chat { display: grid; gap: .65rem; margin: .8rem 0; }
+.bub { display: flex; align-items: flex-start; gap: .6rem; width: min(100%, 680px); text-align: left; background: none; border: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+.bub.r { margin-left: auto; flex-direction: row-reverse; text-align: left; }
+.bub .av { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #10152e; font-size: 1.1rem; border: 2px solid #fff6; }
+.bub .bt { padding: .65rem .95rem; border-radius: 18px; background: var(--surface2); border: var(--bw) solid var(--line); font-size: 1.05rem; }
+.bub .bt .who { display: block; font-size: .78rem; font-weight: 800; color: var(--ink2); }
+.bub:hover:not([disabled]) .bt { border-color: var(--accent); }
+.bub[disabled] { cursor: default; }
+.bub.bad .bt { background: var(--try-bg); color: var(--try-ink); border-color: var(--try); }
+.bub.good .bt { background: var(--info-bg); color: var(--info-ink); border-color: var(--info); }
+.bub .flag { display: block; font-size: .8rem; font-weight: 800; margin-top: .2rem; }
+.explain { margin-top: .6rem; }
+
+footer { max-width: 1180px; margin: 0 auto; padding: 1rem 16px 2.5rem; color: var(--ink2); font-size: .9rem; }
+footer details { background: var(--surface); border: var(--bw) solid var(--line); border-radius: 14px; padding: .6rem 1rem; margin-bottom: .8rem; }
+footer summary { cursor: pointer; font-weight: 700; min-height: 40px; display: flex; align-items: center; }
+footer table { width: 100%; border-collapse: collapse; margin: .5rem 0; }
+footer th, footer td { text-align: left; padding: .4rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+
+/* =====================================================================
+   9. MOVIMENTO REDUZIDO (sem sobrecarga sensorial)
+   Ativado pelo botão "Reduzir animações" ou pelas definições do sistema.
+   ===================================================================== */
+html.calm *, html.calm *::before, html.calm *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+html.calm .burst.on { opacity: 0; }
+html.calm .ping { opacity: .9; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+}
+
+/* =====================================================================
+   10. AJUSTES PARA ECRÃS PEQUENOS
+   ===================================================================== */
+@media (max-width: 640px) {
+  .brand h1 { font-size: 1.25rem; }
+  .logo { font-size: 2rem; }
+  .top-tools .btn, .top-tools .pts { min-height: 44px; padding: .25rem .8rem; font-size: .9rem; }
+  .tabs { gap: .4rem; padding: 0 10px; }
+  .tabs [role="tab"] small, .tabs [role="tab"] .lg { display: none; }
+  .tabs [role="tab"] .sm { display: inline; }
+  .tabs [role="tab"] { flex-direction: column; justify-content: center; text-align: center; min-height: 64px; padding: .4rem .2rem; gap: .1rem; }
+  .tabs [role="tab"] .ti { font-size: 1.5rem; line-height: 1.1; }
+  .tabs [role="tab"] b { font-size: .85rem; }
+  .btn.big { padding-inline: .6rem; font-size: 1rem; white-space: nowrap; }
+  main { padding-inline: 12px; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Saltar para o conteúdo</a>
+<div id="live" class="sr" aria-live="polite" aria-atomic="true"></div>
+<!-- Gradientes e filtros partilhados por todas as ilustrações SVG -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs id="defs"></defs></svg>
+
+<!-- ============================ CABEÇALHO ============================ -->
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">🚀</span>
+      <div>
+        <h1>O Nosso Endereço Cósmico</h1>
+        <p class="sub">Físico-Química · 7.º ano · A Localização da Terra no Espaço</p>
+      </div>
+    </div>
+    <div class="top-tools">
+      <div class="pts" id="pts" role="status" aria-label="Pontuação"><span aria-hidden="true">⭐</span> <b id="ptsN">0</b> pontos</div>
+      <button class="btn" id="btnEasy" role="switch" aria-checked="false" data-act="easy"><span aria-hidden="true">📖</span> Leitura Fácil</button>
+      <button class="btn" id="btnA11y" aria-expanded="false" aria-controls="a11y" data-act="a11y"><span aria-hidden="true">⚙️</span> Acessibilidade</button>
+    </div>
+  </div>
+
+  <!-- Painel de acessibilidade (DUA): tema, tamanho, dislexia, animações -->
+  <section id="a11y" class="a11y" hidden aria-label="Definições de acessibilidade">
+    <div class="a11y-grid">
+      <fieldset>
+        <legend>Tema</legend>
+        <div class="seg" role="radiogroup" aria-label="Tema de cores">
+          <button class="btn" role="radio" aria-checked="true"  data-act="theme" data-v="dark"><span aria-hidden="true">🌙</span> Escuro</button>
+          <button class="btn" role="radio" aria-checked="false" data-act="theme" data-v="light"><span aria-hidden="true">☀️</span> Claro</button>
+          <button class="btn" role="radio" aria-checked="false" data-act="theme" data-v="contrast"><span aria-hidden="true">◐</span> Alto contraste</button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Tamanho do texto</legend>
+        <div class="fs-row">
+          <button class="btn" data-act="fs" data-v="-1" aria-label="Diminuir o texto">A−</button>
+          <output id="fsOut" aria-live="polite">100%</output>
+          <button class="btn" data-act="fs" data-v="1" aria-label="Aumentar o texto">A+</button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Leitura e movimento</legend>
+        <div class="seg">
+          <button class="btn" id="btnDys" role="switch" aria-checked="false" data-act="dys">Letra para dislexia</button>
+          <button class="btn" id="btnCalm" role="switch" aria-checked="false" data-act="calm">Reduzir animações</button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>O teu progresso</legend>
+        <div class="seg" id="resetBox">
+          <button class="btn" data-act="reset-ask">Recomeçar do zero</button>
+        </div>
+      </fieldset>
+    </div>
+  </section>
+</header>
+
+<!-- ============================ SEPARADORES ============================ -->
+<nav class="tabs" role="tablist" aria-label="Módulos da aplicação">
+  <button role="tab" id="tab-zoom" aria-controls="panel-zoom" aria-selected="true" data-act="tab" data-v="zoom">
+    <span class="ti" aria-hidden="true">🔭</span><span><b>1 · <span class="lg">Zoom Cósmico</span><span class="sm">Zoom</span></b><small>Da Terra ao Universo</small></span>
+  </button>
+  <button role="tab" id="tab-luz" aria-controls="panel-luz" aria-selected="false" tabindex="-1" data-act="tab" data-v="luz">
+    <span class="ti" aria-hidden="true">💡</span><span><b>2 · <span class="lg">Máquina do Tempo da Luz</span><span class="sm">Tempo da Luz</span></b><small>Quanto demora a luz?</small></span>
+  </button>
+  <button role="tab" id="tab-jogo" aria-controls="panel-jogo" aria-selected="false" tabindex="-1" data-act="tab" data-v="jogo">
+    <span class="ti" aria-hidden="true">📮</span><span><b>3 · <span class="lg">Carteiro Cósmico</span><span class="sm">Carteiro</span></b><small>Joga e aprende</small></span>
+  </button>
+</nav>
+
+<main id="main">
+
+  <!-- ====================== MÓDULO 1 · ZOOM CÓSMICO ====================== -->
+  <section id="panel-zoom" class="panel" role="tabpanel" aria-labelledby="tab-zoom">
+    <div class="intro">
+      <h2>🔭 Zoom Cósmico</h2>
+      <p class="lead full-only">Todos temos uma morada: casa, rua, bairro, cidade… Mas e a morada da Terra no Universo? Afasta-te passo a passo e descobre os <b>7 níveis</b> do nosso endereço cósmico.</p>
+      <ul class="pict easy-only"><li><span class="pic">📮</span>A Terra tem uma morada no Universo.</li><li><span class="pic">🔭</span>Afasta-te passo a passo: são 7 níveis.</li></ul>
+      <div class="chips"><span class="chip" id="chipZoom">Níveis explorados: 0/7</span></div>
+    </div>
+
+    <div class="zoom-grid">
+      <div>
+        <div class="stage" id="stage">
+          <svg id="stageSvg" viewBox="0 0 600 600" role="img" aria-labelledby="stageT">
+            <title id="stageT">Ilustração do nível atual</title>
+            <g id="bg"></g>
+            <g id="layers"></g>
+          </svg>
+          <div class="stage-tag" id="stageTag"></div>
+          <div class="scalebar" id="scaleBar"></div>
+        </div>
+        <div class="controls">
+          <input type="range" id="zoomRange" min="1" max="7" step="1" value="1" aria-label="Nível de zoom, de 1 (Terra) a 7 (Universo observável)">
+          <div class="ctrl-row">
+            <button class="btn big" id="btnIn" data-act="zin" aria-label="Aproximar: nível anterior">◀ Aproximar</button>
+            <button class="btn big primary" id="btnOut" data-act="zout" aria-label="Afastar: nível seguinte">Afastar ▶</button>
+          </div>
+          <div class="dots" id="dots" role="group" aria-label="Escolher o nível"></div>
+          <div><button class="btn" id="btnTrip" data-act="trip" aria-pressed="false">▶ Viagem guiada</button></div>
+        </div>
+      </div>
+      <div class="card sheet" id="sheet" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ================== MÓDULO 2 · MÁQUINA DO TEMPO DA LUZ ================== -->
+  <section id="panel-luz" class="panel" role="tabpanel" aria-labelledby="tab-luz" hidden>
+    <div class="intro">
+      <h2>💡 Máquina do Tempo da Luz</h2>
+      <p class="lead full-only">A luz é muito rápida (≈ 300 000 km/s), mas <b>não é instantânea</b>. Quando olhas para um astro, vês a luz que ele emitiu <i>no passado</i>. Escolhe um astro, faz a tua previsão e confirma com a simulação.</p>
+      <ul class="pict easy-only"><li><span class="pic">⚡</span>A luz é rápida, mas demora tempo.</li><li><span class="pic">⏪</span>Vemos os astros como eram no passado.</li><li><span class="pic">👆</span>Escolhe um astro e responde.</li></ul>
+      <div class="chips"><span class="chip" id="chipLuz">Astros explorados: 0/5</span></div>
+    </div>
+    <div class="astros" id="astros" role="group" aria-label="Escolher um astro"></div>
+    <div id="lightBody"></div>
+  </section>
+
+  <!-- ================ MÓDULO 3 · DESAFIO DO CARTEIRO CÓSMICO ================ -->
+  <section id="panel-jogo" class="panel" role="tabpanel" aria-labelledby="tab-jogo" hidden>
+    <div class="intro">
+      <h2>📮 O Desafio do Carteiro Cósmico</h2>
+      <p class="lead full-only">O carteiro cósmico precisa da tua ajuda para entregar as cartas no sítio certo! <b>Aqui nunca perdes pontos</b>: cada engano traz uma explicação e ajuda-te a ficar mais perto da resposta.</p>
+      <ul class="pict easy-only"><li><span class="pic">📮</span>Ajuda o carteiro cósmico.</li><li><span class="pic">💚</span>Nunca perdes pontos.</li><li><span class="pic">💡</span>Cada erro ensina-te algo.</li></ul>
+      <div class="chips"><span class="chip" id="chipOrder">Ordenação: por fazer</span><span class="chip" id="chipDlg">Diálogos: 0/8</span></div>
+    </div>
+    <div class="modes" role="group" aria-label="Escolher o modo de jogo">
+      <button data-act="mode" data-v="order" aria-pressed="true"><span class="mi" aria-hidden="true">🪆</span><span><b>A · Ordena a morada</b><small>Do mais pequeno ao maior</small></span></button>
+      <button data-act="mode" data-v="dialog" aria-pressed="false"><span class="mi" aria-hidden="true">🕵️</span><span><b>B · Detetive de erros</b><small>Descobre o erro no diálogo</small></span></button>
+    </div>
+    <div id="gameBody"></div>
+  </section>
+</main>
+
+<footer>
+  <details>
+    <summary>👩‍🏫 Nota para professores e encarregados de educação</summary>
+    <p>Aplicação alinhada com o domínio «Espaço» (Universo, Sistema Solar e distâncias no Universo) de Físico-Química do 7.º ano. Os níveis de pensamento (DOK) trabalhados são:</p>
+    <table>
+      <tr><th>Atividade</th><th>DOK</th><th>O que o aluno faz</th></tr>
+      <tr><td>Zoom Cósmico</td><td>1–2</td><td>Recorda e relaciona dados (diâmetros, distâncias, tempos da luz) e compara escalas.</td></tr>
+      <tr><td>Máquina do Tempo da Luz</td><td>2–3</td><td>Calcula t = d ÷ c, prevê, observa e justifica por que razão olhar para o céu é olhar para o passado.</td></tr>
+      <tr><td>Carteiro — Ordenar</td><td>1</td><td>Ordena os 7 níveis e reconhece que cada nível «mora» dentro do seguinte.</td></tr>
+      <tr><td>Carteiro — Detetive</td><td>2</td><td>Identifica conceções erradas em diálogos e escolhe a correção científica.</td></tr>
+    </table>
+    <p><b>Notas de rigor científico.</b> Os valores são arredondados e consistentes com dados divulgados pela NASA e pela ESA. As ilustrações são esquemáticas: só têm régua de escala quando esta é aproximadamente respeitada. O progresso fica guardado apenas neste dispositivo (não é enviado para lado nenhum).</p>
+  </details>
+  <p>Valores usados: 1 ua ≈ 150 milhões de km · 1 a.l. ≈ 9,46 milhões de milhões de km · velocidade da luz ≈ 300 000 km/s.</p>
+</footer>
+
+<script>
+(() => {
+'use strict';
+
+/* =====================================================================
+   PARTE 1 — UTILITÁRIOS
+   ===================================================================== */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const NB = ' ';                                   // espaço inseparável
+
+/* Números em português: vírgula decimal e espaço (inseparável) a separar milhares */
+function num(x, d = 0) {
+  const s = Math.abs(x).toFixed(d);
+  let [i, f] = s.split('.');
+  i = i.replace(/\B(?=(\d{3})+(?!\d))/g, NB);
+  return (x < 0 ? '−' : '') + (f ? i + ',' + f : i);
+}
+/* Idem, mas sem zeros decimais à direita (2,50 → 2,5) */
+function numT(x, dmax = 2) { return num(x, dmax).replace(/(,\d*?)0+$/, '$1').replace(/,$/, ''); }
+/* Arredonda a n algarismos significativos */
+const sig = (x, n = 3) => Number(x.toPrecision(n));
+
+/* Constantes físicas */
+const C_KMS  = 299792.458;                             // velocidade da luz (km/s)
+const YEAR_S = 365.25 * 86400;                         // 1 ano em segundos
+const LY_KM  = C_KMS * YEAR_S;                         // 1 ano-luz em km (≈ 9,46 × 10^12)
+
+/* Formata um número de anos */
+function fmtYears(y, n = 3) {                            // n = algarismos significativos
+  if (y >= 1e12) return numT(sig(y / 1e12, n)) + ' milhões de milhões de anos';
+  if (y >= 1e9) return numT(sig(y / 1e9, n)) + ' mil milhões de anos';
+  if (y >= 1e6) return numT(sig(y / 1e6, n)) + ' milhões de anos';
+  if (y >= 100) return num(sig(y, Math.min(n, 3))) + ' anos';
+  if (y >= 10)  return numT(y, 1) + ' anos';
+  if (y >= 1.5) return numT(y, 2) + ' anos';
+  return numT(y, 2) + (y === 1 ? ' ano' : ' anos');
+}
+/* Formata uma duração em segundos de forma legível (s, min, h, dias, anos…) */
+function fmtDur(s, n = 3) {
+  if (s < 60)   return numT(s, s < 10 ? 2 : 1) + ' s';
+  if (s < 3600) { let m = Math.floor(s / 60), r = Math.round(s - m * 60); if (r === 60) { m++; r = 0; } return r ? `${m} min ${r} s` : `${m} min`; }
+  if (s < 86400) { let h = Math.floor(s / 3600), m = Math.round((s - h * 3600) / 60); if (m === 60) { h++; m = 0; } return m ? `${h} h ${m} min` : `${h} h`; }
+  if (s < YEAR_S * 1.2) return num(Math.round(s / 86400)) + ' dias';
+  return fmtYears(s / YEAR_S, n);
+}
+/* Números romanos (para séculos) */
+function roman(n) { const m = [[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]; let r = ''; m.forEach(([v, s]) => { while (n >= v) { r += s; n -= v; } }); return r; }
+
+/* Texto: junta números e unidades com espaços inseparáveis (só em nós de texto, nunca em atributos) */
+const NB_RE = /(\d) (?=\d{3}(?!\d))|(\d) (?=(?:a\.l\.|km|ua|min|anos|dias|milhões|mil)(?![\p{L}]))/gu;
+function nbTree(root) {
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let n; while ((n = w.nextNode())) { const v = n.nodeValue; if (/\d /.test(v)) n.nodeValue = v.replace(NB_RE, (m, a, b) => (a || b) + NB); }
+}
+function setHTML(el, h) { el.innerHTML = h; nbTree(el); }
+
+/* Pseudo-aleatório com semente (as ilustrações são sempre iguais) */
+function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gauss(r) { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+function shuffle(a, r = Math.random) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* Armazenamento local (pode estar bloqueado em alguns contextos → try/catch) */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sem armazenamento: a app continua a funcionar */ } }
+};
+
+/* Anúncio para leitores de ecrã */
+function say(msg) { const l = $('#live'); l.textContent = ''; setTimeout(() => { l.textContent = msg; }, 40); }
+
+/* =====================================================================
+   PARTE 2 — DADOS CIENTÍFICOS E PEDAGÓGICOS
+   (todos os textos em português europeu)
+   ===================================================================== */
+
+/* ---- Os 7 níveis do endereço cósmico (Módulo 1 e Módulo 3) ---- */
+const LEVELS = [
+  { id: 'terra', nome: 'Terra', curto: 'Terra', icon: '🌍', postal: 'Casa',
+    alt: 'Ilustração da Terra: um planeta azul com oceanos, continentes (Europa e África ao centro), nuvens brancas e, ao longe, a Lua.',
+    resumo: 'A Terra é o 3.º planeta a contar do Sol, a cerca de 150 milhões de km dele (1 ua). É um planeta rochoso, com oceanos, uma atmosfera e vida. É o ponto de partida do nosso endereço: a nossa casa.',
+    facil: [['🌍', 'A Terra é o 3.º planeta a contar do Sol.'], ['📏', 'Está a 150 milhões de km do Sol (1 ua).'], ['🪨', 'É um planeta rochoso, com água e ar.'], ['🏠', 'É a nossa casa.']],
+    diam: '≈ 12 742 km',
+    anterior: 'É o ponto de partida. O vizinho mais próximo, a Lua, está a ≈ 384 400 km.',
+    luz: '≈ 0,04 s a atravessá-la (num só segundo, a luz dá 7 voltas e meia à Terra!)',
+    postalTxt: 'A Terra é a tua casa: o sítio onde vives, no meio do espaço.',
+    mito: 'Estamos parados num ponto fixo do espaço.',
+    facto: 'A Terra viaja à volta do Sol a cerca de 30 km/s (mais de 100 000 km/h)! E o Sistema Solar inteiro também se desloca na Via Láctea, a cerca de 230 km/s.',
+    mitoE: 'Estamos parados no espaço.', factoE: 'Não! A Terra viaja 30 km por segundo à volta do Sol.',
+    sabias: 'A Lua é o astro mais próximo: a luz demora só ≈ 1,3 s a chegar de lá.',
+    nota: '', logKm: Math.log10(12742) },
+  { id: 'solar', nome: 'Sistema Solar', curto: 'Sist. Solar', icon: '🪐', postal: 'Rua',
+    alt: 'Ilustração do Sistema Solar: o Sol ao centro e os oito planetas em órbitas concêntricas, com a cintura de asteroides entre Marte e Júpiter. A Terra está assinalada.',
+    resumo: 'O Sistema Solar é formado pelo Sol, por 8 planetas, pelas suas luas, por planetas anões, asteroides e cometas. Estende-se muito para além de Neptuno e termina na Nuvem de Oort, a ≈ 1,6 a.l. do Sol.',
+    facil: [['☀️', 'Tem o Sol ao centro e 8 planetas à volta.'], ['🌙', 'Tem luas, asteroides e cometas.'], ['🧊', 'A Nuvem de Oort é a «fronteira»: fica a ≈ 1,6 a.l. do Sol.']],
+    diam: '≈ 9 mil milhões de km até Neptuno (60 ua) · ≈ 3 a.l. com a Nuvem de Oort',
+    anterior: 'A Terra orbita o Sol a ≈ 150 milhões de km (1 ua).',
+    luz: '≈ 8 horas de lado a lado até Neptuno · ≈ 3 anos a atravessar a Nuvem de Oort',
+    postalTxt: 'O Sistema Solar é a tua rua: os vizinhos são os outros planetas.',
+    mito: 'A luz do Sol chega-nos de imediato.',
+    facto: 'A luz demora ≈ 8 min 19 s a percorrer 1 ua. O Sol que vês é o Sol de há uns 8 minutos.',
+    mitoE: 'A luz do Sol chega logo.', factoE: 'Não! A luz do Sol demora 8 min 19 s a chegar cá.',
+    sabias: 'A sonda Voyager 1 (lançada em 1977) só chegará ao início da Nuvem de Oort daqui a cerca de 300 anos e demorará uns 30 000 anos a atravessá-la.',
+    nota: 'Fora de escala! Se o Sol fosse do tamanho de uma bola de ténis, a Terra seria um grão de areia (0,6 mm) a cerca de 7 m de distância.',
+    logKm: Math.log10(3.2 * LY_KM) },
+  { id: 'orionte', nome: 'Braço de Orionte', curto: 'Orionte', icon: '✨', postal: 'Bairro',
+    alt: 'Esquema de uma pequena parte da Via Láctea vista de cima: o Braço de Orionte, entre os braços de Sagitário e de Perseu, com o Sistema Solar assinalado e a Nebulosa de Orionte.',
+    resumo: 'A nossa galáxia tem braços em espiral, cheios de estrelas, gás e poeira. O Braço de Orionte é um braço pequeno, o «esporão local», entre os braços de Sagitário e de Perseu. O Sistema Solar está lá dentro, a ≈ 26 000 a.l. do centro da galáxia.',
+    facil: [['🌀', 'A galáxia tem braços em espiral.'], ['✨', 'O Braço de Orionte é um braço pequeno (esporão local).'], ['📍', 'O Sistema Solar está lá dentro.'], ['↔️', 'Fica a 26 000 a.l. do centro da galáxia.']],
+    diam: '≈ 3 500 a.l. de largura × ≈ 10 000 a.l. de comprimento',
+    anterior: 'O Sistema Solar está mergulhado neste braço. A estrela mais próxima do Sol, a Próxima Centauri, está a 4,24 a.l.',
+    luz: '≈ 3 500 anos a atravessar a largura',
+    postalTxt: 'O Braço de Orionte é o teu bairro: as estrelas vizinhas.',
+    mito: 'As estrelas que vês à noite estão espalhadas por todo o Universo.',
+    facto: 'As estrelas que vês à noite estão todas no nosso «bairro galáctico»: na Via Láctea, a poucos milhares de a.l. de nós.',
+    mitoE: 'As estrelas do céu estão noutras galáxias.', factoE: 'Não! Estão perto: no nosso bairro, na Via Láctea.',
+    sabias: 'A Nebulosa de Orionte, uma «maternidade» de estrelas, está a ≈ 1 340 a.l. e vê-se a olho nu na «espada» da constelação de Orionte.',
+    nota: 'Esquema: as posições dos braços são aproximadas.', logKm: Math.log10(3500 * LY_KM) },
+  { id: 'lactea', nome: 'Via Láctea', curto: 'Via Láctea', icon: '🌌', postal: 'Cidade',
+    alt: 'Ilustração da Via Láctea vista de cima: uma galáxia espiral barrada, com uma barra de estrelas ao centro, quatro braços em espiral e o Sistema Solar assinalado a meio caminho do centro.',
+    resumo: 'A Via Láctea é uma galáxia espiral barrada: tem uma barra de estrelas ao centro e braços em espiral à volta. Tem mais de 100 mil milhões de estrelas e ≈ 100 000 a.l. de diâmetro. No centro há um buraco negro gigante.',
+    facil: [['🌌', 'A Via Láctea é a nossa galáxia.'], ['⭐', 'Tem mais de 100 mil milhões de estrelas.'], ['🌀', 'É uma espiral com uma barra no meio.'], ['↔️', 'Mede ≈ 100 000 a.l. de lado a lado.']],
+    diam: '≈ 100 000 a.l. (mais de 100 mil milhões de estrelas)',
+    anterior: 'O Braço de Orionte fica a ≈ 26 000 a.l. do centro: mais ou menos a meio caminho entre o centro e a periferia.',
+    luz: '≈ 100 000 anos a atravessá-la',
+    postalTxt: 'A Via Láctea é a tua cidade: milhares de milhões de «bairros» e «ruas».',
+    mito: 'A Via Láctea é só a faixa esbranquiçada que se vê no céu.',
+    facto: 'Essa faixa é a nossa galáxia vista de dentro, de lado. Vista de fora, seria uma espiral com uma barra ao centro.',
+    mitoE: 'A Via Láctea é só uma faixa no céu.', factoE: 'Não! É a nossa galáxia inteira, vista por dentro.',
+    sabias: 'O Sistema Solar leva ≈ 230 milhões de anos a dar uma volta ao centro da galáxia (o «ano galáctico»). Da última vez que estivemos aqui, os primeiros dinossauros estavam a aparecer.',
+    nota: 'Esquema: o número e a posição exata dos braços ainda estão a ser estudados.', logKm: Math.log10(1e5 * LY_KM) },
+  { id: 'grupo', nome: 'Grupo Local', curto: 'Grupo Local', icon: '🌀', postal: 'Distrito',
+    alt: 'Ilustração do Grupo Local: a Via Láctea e a galáxia de Andrómeda, a maior vizinha, com a galáxia do Triângulo, as Nuvens de Magalhães e dezenas de galáxias pequenas, dentro de um círculo tracejado.',
+    resumo: 'A Via Láctea não está sozinha: pertence ao Grupo Local, um conjunto de mais de 50 galáxias. As duas maiores são Andrómeda e a Via Láctea; segue-se a galáxia do Triângulo. As restantes são galáxias pequenas, como as Nuvens de Magalhães.',
+    facil: [['🌌', 'O Grupo Local tem mais de 50 galáxias.'], ['👑', 'As maiores: Andrómeda e a Via Láctea.'], ['↔️', 'Mede ≈ 10 milhões de a.l.']],
+    diam: '≈ 10 milhões de a.l. (mais de 50 galáxias)',
+    anterior: 'A Via Láctea é uma das duas «gigantes» do grupo. A outra, Andrómeda, está a ≈ 2,5 milhões de a.l.',
+    luz: '≈ 10 milhões de anos a atravessá-lo',
+    postalTxt: 'O Grupo Local é o teu distrito: um conjunto de cidades (galáxias) vizinhas.',
+    mito: 'A Via Láctea é a única galáxia perto de nós.',
+    facto: 'Faz parte do Grupo Local. A galáxia grande mais próxima é Andrómeda, a ≈ 2,5 milhões de a.l. — vê-se a olho nu, como uma mancha ténue, em céus muito escuros.',
+    mitoE: 'Só existe a Via Láctea por perto.', factoE: 'Não! Há mais de 50 galáxias por perto.',
+    sabias: 'Andrómeda aproxima-se de nós a cerca de 110 km/s, mas os cientistas ainda discutem se vai mesmo haver uma colisão com a Via Láctea. Se houver, será daqui a vários milhares de milhões de anos.',
+    nota: 'As galáxias estão desenhadas maiores do que a escala real, para se verem.', logKm: Math.log10(1e7 * LY_KM) },
+  { id: 'virgem', nome: 'Superaglomerado da Virgem', curto: 'Virgem', icon: '🕸️', postal: 'País',
+    alt: 'Ilustração do Superaglomerado da Virgem: uma rede de filamentos com cerca de uma centena de grupos e aglomerados de galáxias, o grande Aglomerado da Virgem e, na periferia, o Grupo Local assinalado.',
+    resumo: 'As galáxias juntam-se em grupos e aglomerados, e estes juntam-se em superaglomerados. O Superaglomerado da Virgem tem cerca de 100 grupos e aglomerados de galáxias e ≈ 110 milhões de a.l. de diâmetro. O Grupo Local está na sua periferia.',
+    facil: [['🕸️', 'Os grupos de galáxias juntam-se em superaglomerados.'], ['👥', 'O da Virgem tem cerca de 100 grupos e aglomerados.'], ['📍', 'O Grupo Local está na periferia.'], ['↔️', 'Mede ≈ 110 milhões de a.l.']],
+    diam: '≈ 110 milhões de a.l. (cerca de 100 grupos e aglomerados)',
+    anterior: 'O Grupo Local fica na periferia, a ≈ 54 milhões de a.l. do centro (o Aglomerado da Virgem).',
+    luz: '≈ 110 milhões de anos a atravessá-lo',
+    postalTxt: 'O Superaglomerado da Virgem é o teu país: reúne muitos distritos (grupos) e cidades (galáxias).',
+    mito: 'O Grupo Local é a maior estrutura de galáxias à nossa volta.',
+    facto: 'O Grupo Local é só uma pequena parte do Superaglomerado da Virgem. E em 2014 percebeu-se que este faz parte de uma estrutura ainda maior, Laniakea, com ≈ 500 milhões de a.l.',
+    mitoE: 'O Grupo Local é o maior de todos.', factoE: 'Não! Está dentro do Superaglomerado da Virgem.',
+    sabias: 'O Aglomerado da Virgem, no centro do superaglomerado, tem entre 1 300 e 2 000 galáxias.',
+    nota: 'Cada mancha luminosa é um grupo ou aglomerado com muitas galáxias.', logKm: Math.log10(1.1e8 * LY_KM) },
+  { id: 'universo', nome: 'Universo observável', curto: 'Universo', icon: '🔭', postal: 'Mundo',
+    alt: 'Ilustração do Universo observável: uma grande esfera com a teia cósmica de filamentos e vazios, rodeada por um anel de cores a representar a radiação cósmica de fundo. No centro, o ponto onde nos encontramos.',
+    resumo: 'É toda a parte do Universo de onde a luz já teve tempo de chegar até nós desde o Big Bang, há ≈ 13,8 mil milhões de anos. Tem um raio de ≈ 46,5 mil milhões de a.l. e mais de 200 mil milhões de galáxias.',
+    facil: [['🔭', 'É a parte do Universo que conseguimos observar.'], ['⏳', 'O Universo tem ≈ 13,8 mil milhões de anos.'], ['↔️', 'Raio de ≈ 46,5 mil milhões de a.l.'], ['🌌', 'Tem mais de 200 mil milhões de galáxias.']],
+    diam: '≈ 93 mil milhões de a.l. (raio ≈ 46,5 mil milhões de a.l.)',
+    anterior: 'O Superaglomerado da Virgem é apenas um pontinho no meio do Universo observável — que está sempre centrado em quem observa.',
+    luz: 'A luz mais antiga que recebemos viajou ≈ 13,8 mil milhões de anos (o raio é maior porque o espaço esticou).',
+    postalTxt: 'O Universo observável é o mundo inteiro (a parte que conseguimos ver) onde fica a tua morada.',
+    mito: 'A Terra está no centro do Universo, por isso é especial.',
+    facto: 'Qualquer observador, em qualquer lugar, vê-se no centro do seu próprio Universo observável. Não se conhece um centro do Universo, e a Terra não é especial.',
+    mitoE: 'A Terra é o centro do Universo.', factoE: 'Não! Não se conhece nenhum centro do Universo.',
+    sabias: 'O raio do Universo observável (≈ 46,5 mil milhões de a.l.) é maior do que a idade do Universo (13,8 mil milhões de anos): o espaço esticou enquanto a luz viajava.',
+    nota: 'Esquema: o anel exterior representa a luz mais antiga que conseguimos detetar.', logKm: Math.log10(9.3e10 * LY_KM) }
+];
+
+/* Régua de escala (em unidades do desenho SVG, viewBox 600×600) por nível */
+const SCALES = [
+  { label: '1 000 km',             u: 1000 / (6371 / 185) },
+  null,                                                    // Sistema Solar: fora de escala
+  { label: '1 000 a.l.',           u: 54 },
+  { label: '10 000 a.l.',          u: 50 },
+  { label: '1 milhão de a.l.',     u: 50 },
+  { label: '10 milhões de a.l.',   u: 49 },
+  { label: '10 mil milhões de a.l.', u: 57 }
+];
+
+/* ---- Módulo 2: astros ---- */
+const ASTROS = [
+  { id: 'lua', nome: 'Lua', icon: '🌙', dKm: 384400, dTxt: '384 400 km', tipo: 'satélite natural da Terra',
+    cenario: 'Se uma grande explosão acontecesse agora na Lua (é só imaginação!)',
+    extra: 'Os astronautas da Apollo 11 demoraram cerca de 3 dias a chegar à Lua, em 1969. A luz demora ≈ 1,3 s.',
+    quando: 'há pouco mais de 1 segundo',
+    wrong: [
+      ['Daqui a ≈ 3 dias', 'Os 3 dias são o tempo que a nave Apollo demorou a lá chegar. A luz é muito mais rápida: demora só ≈ 1,3 s.'],
+      ['Daqui a ≈ 1,3 minutos', 'Quase! Mas confirma as unidades: 384 400 km ÷ 300 000 km/s ≈ 1,3 segundos, não minutos.']
+    ] },
+  { id: 'sol', nome: 'Sol', icon: '☀️', dKm: 149597870.7, dTxt: '149,6 milhões de km (1 ua)', tipo: 'a nossa estrela',
+    cenario: 'Se o Sol explodisse agora (não pode acontecer: o Sol não tem massa suficiente para isso!)',
+    extra: 'Estás a ver o Sol como ele era há ≈ 8 min 19 s. (E nunca olhes diretamente para o Sol: pode lesionar os olhos!)',
+    quando: 'há cerca de 8 minutos',
+    wrong: [
+      ['Daqui a ≈ 8 horas', 'Confirma as unidades: 149,6 milhões de km ÷ 300 000 km/s ≈ 499 s, ou seja, ≈ 8 minutos (não horas).'],
+      ['Daqui a ≈ 8 segundos', 'Seriam 8 segundos se o Sol estivesse 60 vezes mais perto. Os 499 segundos que dá a conta são ≈ 8 minutos.']
+    ] },
+  { id: 'proxima', nome: 'Próxima Centauri', icon: '🔴', dAl: 4.24, dTxt: '4,24 a.l.', tipo: 'anã vermelha, a estrela mais próxima do Sol',
+    cenario: 'Se a Próxima Centauri explodisse agora',
+    extra: 'É a estrela mais próxima do Sol e, mesmo assim, a luz demora mais de 4 anos. A sonda Voyager 1 demoraria cerca de 75 000 anos!',
+    quando: 'há mais de 4 anos',
+    wrong: [
+      ['Daqui a ≈ 4,24 meses', '1 a.l. é a distância que a luz percorre num ano, por isso 4,24 a.l. correspondem a 4,24 anos, não meses.'],
+      ['Daqui a ≈ 42 anos', 'Quase! Mas 4,24 a.l. significam 4,24 anos. Os 42 anos seriam para uma estrela a 42 a.l.']
+    ] },
+  { id: 'deneb', nome: 'Deneb', icon: '💠', dAl: 2600, dTxt: '≈ 2 600 a.l.', tipo: 'supergigante azul da constelação do Cisne',
+    cenario: 'Se Deneb explodisse agora (é uma estrela enorme: um dia vai mesmo explodir como supernova)',
+    extra: '', quando: '',                                   // preenchido dinamicamente (século)
+    wrong: [
+      ['Daqui a ≈ 26 anos', '26 anos corresponderia a uma estrela a 26 a.l. Deneb está a ≈ 2 600 a.l., logo a luz demora ≈ 2 600 anos.'],
+      ['Daqui a ≈ 2,6 milhões de anos', 'Seria uma estrela 1 000 vezes mais longe. A distância de Deneb é ≈ 2 600 a.l. ⇒ ≈ 2 600 anos.']
+    ] },
+  { id: 'andromeda', nome: 'Galáxia de Andrómeda', icon: '🌌', dAl: 2.5e6, dTxt: '≈ 2,5 milhões de a.l.', tipo: 'a galáxia grande mais próxima',
+    cenario: 'Se uma estrela de Andrómeda explodisse agora (as supernovas acontecem em todas as galáxias)',
+    extra: 'A luz que vês hoje saiu de Andrómeda há ≈ 2,5 milhões de anos, muito antes de existir a nossa espécie, o Homo sapiens (que tem ≈ 300 000 anos).',
+    quando: 'há 2,5 milhões de anos',
+    wrong: [
+      ['Daqui a ≈ 2 500 anos', 'Andrómeda não é uma estrela da nossa vizinhança: está a ≈ 2,5 milhões de a.l. (e não 2 500).'],
+      ['Daqui a ≈ 2,5 mil milhões de anos', 'Seria mil vezes mais. 2,5 milhões de a.l. ⇒ 2,5 milhões de anos.']
+    ] }
+];
+/* tempo (s) que a luz demora de cada astro até à Terra: t = d ÷ c */
+const lightSeconds = a => a.dKm ? a.dKm / C_KMS : a.dAl * YEAR_S;
+const distKm = a => a.dKm || a.dAl * LY_KM;
+
+/* ---- Módulo 3A: cartas para ordenar (índice = posição certa, do menor para o maior) ---- */
+const CARDS = [
+  { id: 'terra',    nome: 'Terra',                      icon: '🌍', size: '≈ 12 742 km',           postal: 'Casa',     inside: 'o Sistema Solar',               contains: null },
+  { id: 'solar',    nome: 'Sistema Solar',              icon: '🪐', size: '≈ 3 a.l. (com a Nuvem de Oort)', postal: 'Rua', inside: 'o Braço de Orionte',            contains: 'a Terra' },
+  { id: 'orionte',  nome: 'Braço de Orionte',           icon: '✨', size: '≈ 3 500 a.l. de largura', postal: 'Bairro',  inside: 'a Via Láctea',                  contains: 'o Sistema Solar' },
+  { id: 'lactea',   nome: 'Via Láctea',                 icon: '🌌', size: '≈ 100 000 a.l.',        postal: 'Cidade',   inside: 'o Grupo Local',                 contains: 'o Braço de Orionte' },
+  { id: 'grupo',    nome: 'Grupo Local',                icon: '🌀', size: '≈ 10 milhões de a.l.',  postal: 'Distrito', inside: 'o Superaglomerado da Virgem',   contains: 'a Via Láctea' },
+  { id: 'virgem',   nome: 'Superaglomerado da Virgem',  icon: '🕸️', size: '≈ 110 milhões de a.l.', postal: 'País',     inside: 'o Universo observável',         contains: 'o Grupo Local' },
+  { id: 'universo', nome: 'Universo observável',        icon: '🔭', size: '≈ 93 mil milhões de a.l.', postal: 'Mundo', inside: null,                            contains: 'o Superaglomerado da Virgem' }
+];
+
+/* ---- Módulo 3B: diálogos com erros científicos ----
+   lines[].bad = frase com o erro · lines[].why = porque é que a frase certa está certa
+   opts = 3 correções (1 certa) · why/easy = explicação completa / versão fácil          */
+const DIALOGS = [
+  { id: 'd1', tema: 'Onde fica o centro?', hint: 'Pensa no que significa «Universo observável» e se existe um centro.',
+    lines: [
+      { who: 'Rita',   t: 'Quando os astrónomos olham para longe, veem galáxias em todas as direções do céu.', why: 'Certo! Longe da faixa da Via Láctea, há galáxias em todas as direções.' },
+      { who: 'Miguel', t: 'Então a Terra está no centro do Universo!', bad: true },
+      { who: 'Rita',   t: 'O Universo observável é a parte de onde a luz já teve tempo de chegar até nós.', why: 'Certo! É essa mesmo a definição de Universo observável.' }
+    ],
+    opts: [
+      { t: 'Não se conhece nenhum centro. De qualquer lugar, um observador veria galáxias em todas as direções e estaria no centro do seu próprio Universo observável.', ok: true },
+      { t: 'O centro do Universo é o Sol, não a Terra.', fb: 'O Sol é o centro do Sistema Solar, mas não do Universo. O Sistema Solar é só um pontinho dentro da Via Láctea.' },
+      { t: 'O centro do Universo é o centro da Via Láctea.', fb: 'O centro da Via Láctea é o centro da nossa galáxia, mas há milhares de milhões de galáxias. Não se conhece nenhum centro do Universo.' }
+    ],
+    why: 'O Universo observável está sempre centrado em quem observa: é só a parte de onde a luz já teve tempo de chegar. Um observador noutra galáxia veria exatamente o mesmo e também estaria no centro do seu. Por isso, a Terra não é especial e não se conhece um centro do Universo.',
+    easy: [['🔭', 'O Universo observável é o que a luz já nos mostrou.'], ['🎯', 'Está sempre centrado em quem observa.'], ['🌍', 'A Terra não é especial. Não se conhece um centro do Universo.']] },
+
+  { id: 'd2', tema: 'As estrelas do céu', hint: 'Quantas galáxias consegues ver a olho nu? E quantas estrelas?',
+    lines: [
+      { who: 'Tomás', t: 'Em céus escuros veem-se alguns milhares de estrelas a olho nu.', why: 'Certo! Num céu muito escuro veem-se alguns milhares de estrelas.' },
+      { who: 'Inês',  t: 'Em céus muito escuros até se vê Andrómeda, como uma mancha ténue.', why: 'Certo! Andrómeda é a galáxia grande mais próxima e vê-se a olho nu em locais muito escuros.' },
+      { who: 'Tomás', t: 'Mas todas as estrelas que vemos são de outras galáxias, muito longe da Via Láctea.', bad: true }
+    ],
+    opts: [
+      { t: 'Quase todas as estrelas que vemos a olho nu estão na Via Láctea, no nosso «bairro galáctico», a poucos milhares de anos-luz de nós.', ok: true },
+      { t: 'São todas do Sistema Solar, como o Sol e os planetas.', fb: 'O Sistema Solar só tem uma estrela: o Sol. As outras estrelas estão a pelo menos 4,24 a.l. de distância.' },
+      { t: 'Estão todas no Grupo Local, mas fora da Via Láctea.', fb: 'As estrelas que vemos uma a uma estão dentro da Via Láctea. Fora dela, as estrelas estão tão longe que se veem juntas, como manchas (as galáxias).' }
+    ],
+    why: 'As estrelas que vemos a olho nu estão quase todas a poucos milhares de anos-luz: são vizinhas do Sol, na Via Láctea. De outras galáxias só se vê, e com dificuldade, uma ou outra, como Andrómeda, sob a forma de manchas ténues.',
+    easy: [['⭐', 'As estrelas que vês estão quase todas na Via Láctea.'], ['🏘️', 'São vizinhas: ficam no nosso «bairro galáctico».'], ['🌫️', 'Só Andrómeda se vê como uma mancha.']] },
+
+  { id: 'd3', tema: 'O ano-luz', hint: 'Repara no que se mede: «quanto tempo» ou «quanto caminho»?',
+    lines: [
+      { who: 'Beatriz', t: 'A Próxima Centauri, a estrela mais próxima do Sol, está a 4,24 anos-luz.', why: 'Certo! É a estrela mais próxima do Sol.' },
+      { who: 'Duarte',  t: 'Já percebi: um ano-luz é uma unidade de tempo.', bad: true },
+      { who: 'Beatriz', t: 'E a luz viaja a cerca de 300 000 km por segundo.', why: 'Certo! A velocidade da luz é cerca de 300 000 km/s.' }
+    ],
+    opts: [
+      { t: 'Um ano-luz mede distância: é o caminho que a luz percorre num ano (≈ 9,5 milhões de milhões de km).', ok: true },
+      { t: 'É uma unidade de tempo, mas só se usa para estrelas.', fb: 'O nome engana, porque tem «ano», mas o ano-luz mede distâncias, tanto de estrelas como de galáxias.' },
+      { t: 'É a distância que a luz percorre num segundo.', fb: 'Isso seria um «segundo-luz» (≈ 300 000 km). O ano-luz é muito maior: é a distância percorrida num ano inteiro.' }
+    ],
+    why: 'O ano-luz é uma unidade de distância, não de tempo. 1 a.l. ≈ 9,5 milhões de milhões de km: o caminho que a luz faz num ano. Por isso, dizer que uma estrela está a 4,24 a.l. também quer dizer que a sua luz demora 4,24 anos a chegar cá.',
+    easy: [['📏', 'Ano-luz mede distância, não tempo.'], ['💡', 'É o caminho que a luz faz num ano.'], ['🔢', '1 a.l. ≈ 9,5 milhões de milhões de km.']] },
+
+  { id: 'd4', tema: 'O Sol, agora?', hint: 'A luz é rápida, mas não é instantânea. Quanto tempo demora a percorrer 150 milhões de km?',
+    lines: [
+      { who: 'Matilde', t: 'O Sol está a cerca de 150 milhões de km da Terra.', why: 'Certo! Essa distância é 1 unidade astronómica (1 ua).' },
+      { who: 'Rodrigo', t: 'Nunca se deve olhar diretamente para o Sol: pode lesionar os olhos.', why: 'Certíssimo! Nunca olhes diretamente para o Sol.' },
+      { who: 'Matilde', t: 'Mas quando o vemos no céu, estamos a vê-lo tal como ele é neste preciso instante.', bad: true }
+    ],
+    opts: [
+      { t: 'Vemos o Sol como ele era há cerca de 8 min 19 s, o tempo que a luz demora a chegar cá.', ok: true },
+      { t: 'Vemos o Sol com um atraso de cerca de 8 horas.', fb: 'O atraso é de cerca de 8 minutos, não de 8 horas. Confirma sempre as unidades!' },
+      { t: 'Vemos o Sol com um atraso de 1 segundo, como a Lua.', fb: 'A Lua está muito mais perto (384 400 km). O Sol está a 150 milhões de km, por isso o atraso é bem maior.' }
+    ],
+    why: 'A luz não viaja instantaneamente: demora ≈ 8 min 19 s a percorrer os 150 milhões de km entre o Sol e a Terra. Por isso vemos o Sol como ele era há uns 8 minutos. Quanto mais longe está um astro, mais «antigo» é o que vemos.',
+    easy: [['☀️', 'A luz do Sol demora 8 min 19 s a chegar.'], ['⏪', 'Vemos o Sol como era há 8 minutos.'], ['🔭', 'Quanto mais longe, mais antigo é o que vemos.']] },
+
+  { id: 'd5', tema: 'Onde estamos na galáxia?', hint: 'Lembra-te do nome do braço onde vivemos e de quão longe está do centro.',
+    lines: [
+      { who: 'Tomás',  t: 'Eu sei onde estamos: o Sistema Solar fica no centro da Via Láctea!', bad: true },
+      { who: 'Rita',   t: 'A Via Láctea tem mais de 100 mil milhões de estrelas.', why: 'Certo! E o Sol é só uma delas.' },
+      { who: 'Miguel', t: 'E é uma galáxia espiral com uma barra no meio.', why: 'Certo! É uma galáxia espiral barrada.' }
+    ],
+    opts: [
+      { t: 'Não: fica no Braço de Orionte, a ≈ 26 000 a.l. do centro, mais ou menos a meio caminho entre o centro e a periferia.', ok: true },
+      { t: 'Fica perto do centro, a ≈ 2 600 a.l.', fb: 'Está muito mais longe: ≈ 26 000 a.l., dez vezes mais do que isso.' },
+      { t: 'Fica fora da Via Láctea, na periferia do Grupo Local.', fb: 'O Sistema Solar está dentro da Via Láctea, num dos seus braços.' }
+    ],
+    why: 'O Sistema Solar está no Braço de Orionte, um braço pequeno da Via Láctea, a cerca de 26 000 a.l. do centro. A Via Láctea tem ≈ 100 000 a.l. de diâmetro (raio ≈ 50 000 a.l.), por isso estamos mais ou menos a meio caminho entre o centro e a borda.',
+    easy: [['📍', 'O Sistema Solar não está no centro.'], ['✨', 'Está no Braço de Orionte.'], ['↔️', 'Fica a 26 000 a.l. do centro.']] },
+
+  { id: 'd6', tema: 'Andrómeda', hint: 'Compara: uma estrela ou um conjunto de milhares de milhões de estrelas?',
+    lines: [
+      { who: 'Inês',   t: 'A Via Láctea e Andrómeda são as duas maiores galáxias do Grupo Local.', why: 'Certo! A terceira maior é a galáxia do Triângulo.' },
+      { who: 'Miguel', t: 'Andrómeda é a estrela mais próxima da Terra, a seguir ao Sol.', bad: true },
+      { who: 'Inês',   t: 'Andrómeda está a cerca de 2,5 milhões de a.l. de nós.', why: 'Certo! Por isso a sua luz demora ≈ 2,5 milhões de anos a chegar cá.' }
+    ],
+    opts: [
+      { t: 'Andrómeda é uma galáxia, com cerca de um milhão de milhões de estrelas. A estrela mais próxima, a seguir ao Sol, é a Próxima Centauri, a 4,24 a.l.', ok: true },
+      { t: 'Andrómeda é um planeta do Sistema Solar.', fb: 'Os planetas do Sistema Solar são 8, de Mercúrio a Neptuno. Andrómeda está muito fora da nossa galáxia!' },
+      { t: 'Andrómeda é uma estrela, mas de outra galáxia.', fb: 'Andrómeda é a própria galáxia: um conjunto enorme de estrelas, gás e poeira.' }
+    ],
+    why: 'Andrómeda é uma galáxia (um conjunto enorme de estrelas), a ≈ 2,5 milhões de a.l. A estrela mais próxima do Sol é a Próxima Centauri, a 4,24 a.l. Repara na diferença: as estrelas vizinhas medem-se em a.l.; as galáxias vizinhas, em milhões de a.l.',
+    easy: [['🌌', 'Andrómeda é uma galáxia, não uma estrela.'], ['⭐', 'A estrela mais próxima do Sol é a Próxima Centauri.'], ['📏', 'Andrómeda está a 2,5 milhões de a.l.']] },
+
+  { id: 'd7', tema: 'O tamanho do Universo observável', hint: 'Se o espaço também estica, a distância muda enquanto a luz viaja?',
+    lines: [
+      { who: 'Beatriz', t: 'Se o Universo tem 13,8 mil milhões de anos, o Universo observável tem exatamente 13,8 mil milhões de a.l. de raio.', bad: true },
+      { who: 'Duarte',  t: 'O Universo observável é só a parte que conseguimos ver: o Universo todo pode ser maior.', why: 'Certo! Pode haver muito mais para lá do que conseguimos observar.' },
+      { who: 'Beatriz', t: 'E a idade do Universo é uma estimativa feita pelos cientistas, a partir de observações.', why: 'Certo! A idade vem de observações, como a radiação cósmica de fundo.' }
+    ],
+    opts: [
+      { t: 'O raio é ≈ 46,5 mil milhões de a.l., maior do que 13,8, porque o espaço esticou (expandiu) enquanto a luz viajava.', ok: true },
+      { t: 'O raio é muito menor: ≈ 1,6 mil milhões de a.l.', fb: 'Não: é maior, não menor. Já se observaram galáxias cuja luz viajou mais de 13 mil milhões de anos.' },
+      { t: 'É infinito, porque a luz nunca pára de viajar.', fb: 'O Universo observável é finito: a luz só teve ≈ 13,8 mil milhões de anos para viajar até nós.' }
+    ],
+    why: 'A luz viaja há ≈ 13,8 mil milhões de anos, mas o espaço foi esticando durante a viagem. Por isso, a distância atual aos pontos de onde nos chega a luz mais antiga é maior: o raio é de ≈ 46,5 mil milhões de a.l.',
+    easy: [['⏳', 'O Universo tem ≈ 13,8 mil milhões de anos.'], ['🎈', 'O espaço estica, como um balão a encher.'], ['↔️', 'Por isso o raio é ≈ 46,5 mil milhões de a.l.']] },
+
+  { id: 'd8', tema: 'Grupo Local ou Superaglomerado?', hint: 'Pensa nas bonecas russas: qual cabe dentro de qual?',
+    lines: [
+      { who: 'Inês',   t: 'A Via Láctea pertence ao Grupo Local.', why: 'Certo! Junto com Andrómeda e muitas outras galáxias.' },
+      { who: 'Miguel', t: 'O Grupo Local é maior do que o Superaglomerado da Virgem, porque é onde fica a Via Láctea.', bad: true },
+      { who: 'Inês',   t: 'Um superaglomerado junta muitos grupos e aglomerados de galáxias.', why: 'Certo! O da Virgem tem cerca de 100 grupos e aglomerados.' }
+    ],
+    opts: [
+      { t: 'O Grupo Local (≈ 10 milhões de a.l.) está dentro do Superaglomerado da Virgem (≈ 110 milhões de a.l.), que é cerca de 11 vezes maior.', ok: true },
+      { t: 'São do mesmo tamanho; só têm nomes diferentes.', fb: 'Têm tamanhos muito diferentes: ≈ 10 milhões de a.l. contra ≈ 110 milhões de a.l.' },
+      { t: 'O Superaglomerado da Virgem está dentro do Grupo Local.', fb: 'É ao contrário: o Grupo Local é só uma pequena parte do superaglomerado.' }
+    ],
+    why: 'Os níveis do endereço cósmico encaixam-se como bonecas russas: a Via Láctea está no Grupo Local, que está no Superaglomerado da Virgem, que está no Universo observável. Ser «a nossa casa» não torna uma estrutura maior!',
+    easy: [['🪆', 'Cada nível está dentro do seguinte.'], ['📏', 'Grupo Local: ≈ 10 milhões de a.l.'], ['📏', 'Superaglomerado: ≈ 110 milhões de a.l.']] }
+];
+
+/* =====================================================================
+   PARTE 3 — ILUSTRAÇÕES SVG (tudo gerado por código, sem imagens externas)
+   Cada nível é desenhado num quadrado de 600×600 unidades.
+   MARK[n] = posição, no desenho do nível n, do «sítio onde estávamos»
+   no nível anterior. É para aí que o desenho anterior encolhe no zoom.
+   ===================================================================== */
+const f1  = v => Math.round(v * 10) / 10;
+const rad = d => d * Math.PI / 180;
+const pairs = a => { const o = []; for (let i = 0; i < a.length; i += 2) o.push([a[i], a[i + 1]]); return o; };
+const pathOf = pts => 'M' + pts.map(p => f1(p[0]) + ' ' + f1(p[1])).join('L');
+
+/* Muitos pontos numa só <path> (traços de comprimento zero com pontas redondas) */
+function dots(pts, r, stroke, op = 1) {
+  if (!pts.length) return '';
+  return `<path d="${pts.map(p => 'M' + f1(p[0]) + ' ' + f1(p[1]) + 'h.01').join('')}" fill="none" stroke="${stroke}" stroke-opacity="${op}" stroke-width="${f1(r * 2)}" stroke-linecap="round"/>`;
+}
+const txt = (x, y, s, cls = 'sl', anchor = 'middle', extra = '') => `<text class="${cls}" x="${f1(x)}" y="${f1(y)}" text-anchor="${anchor}" ${extra}>${s}</text>`;
+const pingAt = (x, y, r = 8) => `<g><circle class="ping" cx="${f1(x)}" cy="${f1(y)}" r="${r}" fill="none" stroke="#ffd04d" stroke-width="3"/><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r * .55)}" fill="#ffd04d" stroke="#fff" stroke-width="1.6"/></g>`;
+const bez  = (p0, p1, p2, t) => { const u = 1 - t; return [u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0], u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1]]; };
+const bezN = (p0, p1, p2, t) => { const dx = 2 * (1 - t) * (p1[0] - p0[0]) + 2 * t * (p2[0] - p1[0]), dy = 2 * (1 - t) * (p1[1] - p0[1]) + 2 * t * (p2[1] - p1[1]), l = Math.hypot(dx, dy) || 1; return [-dy / l, dx / l]; };
+/* Pontos de uma espiral logarítmica r = r0·e^(k·θ) */
+function spiralPts(cx, cy, r0, r1, th0, k, dir = -1, n = 90) {
+  const pts = [];
+  for (let i = 0; i <= n; i++) { const r = r0 * Math.pow(r1 / r0, i / n), th = th0 + dir * Math.log(r / r0) / k; pts.push([cx + r * Math.cos(th), cy + r * Math.sin(th)]); }
+  return pts;
+}
+
+/* Gradientes e filtros partilhados por todas as camadas */
+const DEFS = `
+<radialGradient id="gOcean" cx="38%" cy="30%" r="85%"><stop offset="0" stop-color="#74d3ff"/><stop offset=".5" stop-color="#2183e6"/><stop offset="1" stop-color="#0a3790"/></radialGradient>
+<radialGradient id="gAtm"><stop offset=".89" stop-color="#8fd8ff" stop-opacity="0"/><stop offset=".915" stop-color="#8fd8ff" stop-opacity=".7"/><stop offset="1" stop-color="#8fd8ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="gShade" cx="34%" cy="30%" r="85%"><stop offset=".5" stop-color="#00061a" stop-opacity="0"/><stop offset="1" stop-color="#00061a" stop-opacity=".8"/></radialGradient>
+<linearGradient id="gLand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#72cc80"/><stop offset="1" stop-color="#3a9959"/></linearGradient>
+<radialGradient id="gMoon" cx="35%" cy="35%" r="75%"><stop offset="0" stop-color="#f4f4f4"/><stop offset="1" stop-color="#8b8b96"/></radialGradient>
+<radialGradient id="gSun"><stop offset="0" stop-color="#fffbe0"/><stop offset=".45" stop-color="#ffd54a"/><stop offset="1" stop-color="#ff9a1f"/></radialGradient>
+<radialGradient id="gSunH"><stop offset="0" stop-color="#ffd54a" stop-opacity=".6"/><stop offset="1" stop-color="#ffd54a" stop-opacity="0"/></radialGradient>
+<linearGradient id="gJup" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a36a"/><stop offset=".25" stop-color="#b9794a"/><stop offset=".45" stop-color="#ecd3a8"/><stop offset=".65" stop-color="#c58b5a"/><stop offset=".85" stop-color="#e3be8c"/><stop offset="1" stop-color="#c58b5a"/></linearGradient>
+<radialGradient id="gCore"><stop offset="0" stop-color="#fff6cc"/><stop offset=".35" stop-color="#ffd27a" stop-opacity=".85"/><stop offset="1" stop-color="#ff9d4a" stop-opacity="0"/></radialGradient>
+<radialGradient id="gDisc"><stop offset="0" stop-color="#7d96ff" stop-opacity=".34"/><stop offset=".7" stop-color="#4a5fd0" stop-opacity=".13"/><stop offset="1" stop-color="#4a5fd0" stop-opacity="0"/></radialGradient>
+<radialGradient id="gHaze"><stop offset="0" stop-color="#d7e5ff" stop-opacity=".95"/><stop offset=".4" stop-color="#90b0ff" stop-opacity=".45"/><stop offset="1" stop-color="#6f8cff" stop-opacity="0"/></radialGradient>
+<radialGradient id="gHazeW"><stop offset="0" stop-color="#fff0cf" stop-opacity=".9"/><stop offset=".4" stop-color="#ffc98a" stop-opacity=".4"/><stop offset="1" stop-color="#ff9d5a" stop-opacity="0"/></radialGradient>
+<radialGradient id="gNeb"><stop offset="0" stop-color="#ff93cf" stop-opacity=".8"/><stop offset="1" stop-color="#b04cff" stop-opacity="0"/></radialGradient>
+<radialGradient id="gClus"><stop offset="0" stop-color="#fff4d8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffc77a" stop-opacity=".5"/><stop offset="1" stop-color="#ff9a5a" stop-opacity="0"/></radialGradient>
+<radialGradient id="gUni"><stop offset="0" stop-color="#1c2670" stop-opacity=".6"/><stop offset=".9" stop-color="#0c1240" stop-opacity=".3"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<filter id="fBlur" filterUnits="userSpaceOnUse" x="-100" y="-100" width="800" height="800"><feGaussianBlur stdDeviation="3.5"/></filter>
+<filter id="fBlur2" filterUnits="userSpaceOnUse" x="-100" y="-100" width="800" height="800"><feGaussianBlur stdDeviation="10"/></filter>`;
+
+const MARK = {};   // posições dos marcadores (preenchido pelas funções abaixo)
+
+/* ---------- Fundo estrelado (fixo, por baixo de todas as camadas) ---------- */
+function buildStarfield() {
+  const r = rng(7), p = [], q = [];
+  for (let i = 0; i < 170; i++) p.push([r() * 600, r() * 600]);
+  let s = dots(p, .9, '#ffffff', .55);
+  for (let i = 0; i < 16; i++) s += `<circle class="tw" style="animation-delay:${f1(-i * .7)}s" cx="${f1(r() * 600)}" cy="${f1(r() * 600)}" r="1.9" fill="#fff"/>`;
+  return s;
+}
+
+/* ---------- NÍVEL 1 · TERRA: planeta com continentes reais (projeção ortográfica) ---------- */
+const GEO = {
+  africa: [-5.9,35.8, -2,35.1, 3,36.8, 10.3,37.3, 11,35.7, 10,34, 11,33.2, 13,32.8, 15,32.3, 19,30.3, 20,32, 22,32.9, 25,31.7, 29,30.9, 32,31.2, 34.2,31.3, 34.9,29.5, 34.3,27.8, 33.6,26.4, 35.4,23.9, 36.9,21.2, 37.4,18.5, 38.6,16.6, 39.9,15.4, 41.5,13.9, 43.2,12.7, 43.3,11.5, 44.5,10.4, 49,11.3, 51.2,11.8, 51,10.4, 50,8, 48.5,5.5, 46,2, 43,-0.5, 41,-2, 40,-3.5, 39.2,-6, 39.3,-8, 40.4,-10.5, 40.6,-14.5, 37,-17.5, 35,-20, 35.5,-23.5, 32.8,-25.8, 32.8,-28.5, 30,-31.5, 27.5,-33.5, 24,-34.1, 20,-34.8, 18.4,-34, 17.9,-32, 15,-26.5, 14.5,-22.5, 12,-17.5, 13.8,-11.5, 13,-9, 11.5,-5.5, 9,-1, 9.5,3, 9.7,4, 8.5,4.5, 6,4.3, 4.5,6.3, 1.5,6, -2,4.8, -4.5,5.2, -7.5,4.4, -9.5,5.5, -11.5,7.2, -13.2,9, -14.8,10.8, -16.7,12.5, -17.5,14.7, -16.5,19, -17,21, -15.5,24, -13.2,27.7, -10,29.5, -9.7,31.5, -8.5,33.5, -6.5,34.5],
+  eurasia: [-5.6,36, -7.4,37.1, -8.9,37, -9.5,38.7, -8.8,41.8, -9.3,43, -8,43.7, -4,43.5, -1.8,43.4, -1.2,46, -2.5,47.3, -4.7,48.4, -1.6,48.7, 0.2,49.4, 1.6,50.9, 4,51.5, 4.8,53, 8,53.7, 8.6,55.5, 8.1,57, 10.6,57.7, 10.3,56.2, 10,54.8, 12,54.1, 14,54, 19,54.5, 21,55.5, 21,57, 24,57.2, 24.5,59.4, 29,60, 23,60, 21.4,60.5, 22,63.5, 25,65, 21.5,65.7, 17.5,62.5, 17.5,60.5, 19,59.5, 16.5,57, 14.5,56, 12.7,56.2, 11.2,58.5, 10.5,59.5, 8,58, 5.5,59, 5,62, 8,63.5, 13,66, 14.5,68, 18,69.8, 25,71, 31,70.2, 33,69.4, 41,67, 40,66.5, 44,66.5, 45,68, 53,68.5, 60,69, 68,68.5, 66,70.5, 73,72.5, 80,73.5, 87,75, 100,77.7, 106,77, 113,74, 125,73.5, 131,71, 140,72.7, 150,71.5, 160,69.7, 170,70, 180,68.5, 180,65, 170,60, 162,56, 157,51, 143,59, 135,54, 141,48, 135,43, 130,42.5, 129.5,36, 126.5,34.5, 126,37.5, 125,39.5, 121,39, 121.5,37, 119,35, 121.5,31, 119.5,25, 116,23, 110,21, 108,19, 106,20.5, 108,15, 109,12, 105,9, 100,13, 99.5,9, 101,6, 103.5,1.4, 100.5,3.5, 98.5,8, 98.4,13, 97.5,16.5, 94.5,16, 94,19, 92,21.5, 90,22, 87,21.5, 86.5,20, 84,18, 80.2,15.5, 80,13, 79.8,10.3, 77.5,8, 76,10.5, 74.5,15, 73,17.5, 72.7,21.2, 70,21, 68.5,23.2, 67,24.6, 66.5,25.4, 62,25.2, 57.5,25.7, 56.5,27, 54.5,26.5, 52,27.8, 50.2,30, 48,29.9, 49,27.8, 50.3,26.3, 51.6,24.6, 52.5,24.2, 54,24.1, 55.5,25.5, 56.4,26.3, 56.8,24.6, 59.8,22.5, 58.5,20.5, 57.8,19, 55.5,17.2, 52.3,16, 49,14.6, 45,12.8, 43.3,12.7, 42.8,15, 40.5,19.7, 38.5,24, 36.5,26.5, 35,28.5, 34.8,29.5, 34.3,31.3, 35.2,33, 35.8,34.6, 36.1,36.6, 34,36.1, 32.5,36.1, 30.5,36.6, 28,36.7, 27,37.8, 26.2,39.3, 26.5,40.3, 26,40.9, 24,40.5, 23.7,39.5, 24.1,38.2, 23.2,36.5, 22.4,36.5, 21.6,37.5, 21.2,38.9, 19.5,40.3, 19.5,42, 16,43.5, 13.7,45.5, 12.3,45.3, 12.5,44, 14,42.6, 16,41.9, 18.5,40.1, 17,39, 16.1,37.9, 15.6,38.5, 16,39.6, 15,40.2, 12.5,41.7, 10.5,43, 8.8,44.4, 7.5,43.8, 5,43.3, 3.2,43, 3.2,42, 0.8,41, -0.3,39.5, -0.7,37.6, -2.2,36.7, -4.5,36.7],
+  namer: [-166,68.5, -156,71.3, -141,69.7, -128,70, -115,68.8, -105,68, -96,68, -90,68.5, -94,61, -93,58.5, -88,56.5, -82.5,55, -82,52.8, -80,51.5, -79,54.5, -77,56.5, -78,60, -77.5,62.4, -72,61.5, -70,59, -65,60.2, -62,57, -56,52, -59,48, -64,47, -66,45, -70,43.7, -70.5,42, -74,40.5, -75.5,38, -75.7,35.5, -78.5,34, -81,31.5, -80.2,27, -80.2,25.3, -81.5,25.5, -82.7,28, -84,30, -86.5,30.4, -89.5,30.1, -90.5,29.1, -94,29.5, -97.3,27.6, -97.7,24, -97.3,21, -96,19, -94.5,18.2, -91.5,18.5, -90.5,21, -87,21.5, -87.5,18, -88.2,16, -85,15.8, -83.3,15, -83.5,11, -82,9, -80,9.2, -77.9,8.6, -78.5,7.5, -80,7.3, -81.5,8, -83.5,8.5, -85.5,10, -87.5,13, -91,13.8, -94.5,16, -97,15.8, -101,17.5, -105.5,20, -105.5,22.5, -109,25.5, -112.5,29.5, -114.8,31.8, -117,32.5, -120.5,34.5, -122,37, -124,40.3, -124,46, -124.7,48.4, -127,50.5, -130.5,54, -133.5,57, -139,59.5, -146,60.8, -151,59.2, -154,57.5, -158,56, -162,55, -158,58.5, -162,60, -165,62, -166,64.5, -161,64.5],
+  samer: [-77.5,8.5, -72,12, -62,10.5, -60,8.5, -52,5, -50,0, -44,-2.5, -35,-5.5, -35,-9, -39,-14, -39,-18, -42,-23, -48.5,-26, -48.5,-28.5, -52,-32, -57,-35, -58,-38, -62,-39, -65,-41, -64,-43, -67,-46, -66,-48, -69,-51, -68.5,-53, -71,-54, -74,-52, -75,-47, -73.5,-42, -73.5,-37, -71.6,-32, -70.5,-24, -70.3,-18.3, -76,-14, -79,-8, -81.2,-5.5, -80,-2, -80,1, -77.5,4, -77,8],
+  greenland: [-73,78, -60,82, -30,83.5, -20,81, -18,76, -22,70, -32,68, -43,60, -50,64, -54,68, -58,75, -68,76.5],
+  britain: [-5.7,50, 1.4,51, 1.7,52.7, 0,53.5, -1.5,55, -2,57.5, -3.5,58.6, -5,58.6, -6,56.5, -5,55, -3,54.8, -3,53.4, -4.5,53.3, -5,52, -3,51.5],
+  ireland: [-10,51.7, -6,52.2, -6,54.3, -8,55.2, -10,54],
+  iceland: [-24,65.5, -18,66.3, -13.5,65, -18,63.4, -22,63.8],
+  madagascar: [49.3,-12, 50.4,-15.5, 47,-25, 44,-24, 43.5,-21, 44.5,-16, 47,-15],
+  cuba: [-85,22, -80,23, -74,20, -77,19.8, -82,22.5],
+  blacksea: [28,43, 28.5,41.5, 31,41.2, 35,42, 38,41, 41.5,41.5, 41.5,43, 37.5,45, 35,45.2, 34,44.5, 32,46, 30,46.5, 29.7,45.2, 28.5,44],
+  caspian: [47,45, 53,45, 53,40, 54,37, 50.5,37, 49,38.5, 49.5,40.5, 48,42, 47,43.5],
+  sahara: [-17,21, -13,28, -5,32, 10,33, 25,31, 33,29, 35,24, 30,18, 20,14, 8,14, -5,16, -16,17],
+  arabdesert: [37,28, 43,29, 50,26, 55,24, 55,20, 48,17.5, 44,17, 40,21, 37,26]
+};
+
+/* Projeção ortográfica: devolve [x, y, visível] */
+function projector(lat0, lon0, R, cx, cy) {
+  const p0 = rad(lat0), l0 = rad(lon0), sp0 = Math.sin(p0), cp0 = Math.cos(p0);
+  return (lon, lat) => {
+    const p = rad(lat), l = rad(lon) - l0;
+    const cosc = sp0 * Math.sin(p) + cp0 * Math.cos(p) * Math.cos(l);
+    let x = R * Math.cos(p) * Math.sin(l), y = R * (cp0 * Math.sin(p) - sp0 * Math.cos(p) * Math.cos(l));
+    if (cosc < 0) { const d = Math.hypot(x, y) || 1; x = x / d * R; y = y / d * R; }   // lado escondido → fica no bordo
+    return [cx + x, cy - y, cosc >= 0];
+  };
+}
+/* Polígono projetado; as partes escondidas seguem o bordo (limbo) do planeta */
+function projPoly(P, pts, cx, cy, R) {
+  const pr = pts.map(p => P(p[0], p[1]));
+  if (!pr.some(p => p[2])) return '';
+  const out = [];
+  for (let i = 0; i < pr.length; i++) {
+    const a = pr[i], b = pr[(i + 1) % pr.length];
+    out.push([a[0], a[1]]);
+    if (!a[2] && !b[2]) {
+      const a1 = Math.atan2(a[1] - cy, a[0] - cx); let d = Math.atan2(b[1] - cy, b[0] - cx) - a1;
+      while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+      const n = Math.floor(Math.abs(d) / .12);
+      for (let k = 1; k <= n; k++) { const t = a1 + d * k / (n + 1); out.push([cx + R * Math.cos(t), cy + R * Math.sin(t)]); }
+    }
+  }
+  return pathOf(out) + 'Z';
+}
+
+function buildEarth() {
+  const cx = 300, cy = 305, R = 185, P = projector(25, -10, R, cx, cy), r = rng(11);
+  const d = k => projPoly(P, pairs(GEO[k]), cx, cy, R);
+  const land = ['africa', 'eurasia', 'namer', 'samer', 'britain', 'ireland', 'iceland', 'madagascar', 'cuba'].map(k => `<path d="${d(k)}" fill="url(#gLand)" stroke="#1d6a3d" stroke-opacity=".55" stroke-width="1"/>`).join('');
+  const sand = `<g clip-path="url(#clipAfr)"><path d="${d('sahara')}" fill="#e3c47c" fill-opacity=".85"/></g><g clip-path="url(#clipEur)"><path d="${d('arabdesert')}" fill="#e3c47c" fill-opacity=".8"/></g>`;
+  const lakes = `<path d="${d('blacksea')}" fill="#2a86e6"/><path d="${d('caspian')}" fill="#2a86e6"/>`;
+  const ice = `<path d="${d('greenland')}" fill="#f1f7ff" stroke="#bcd3ee" stroke-width="1"/>`;
+  let clouds = '';
+  for (let i = 0; i < 16; i++) {
+    const a = r() * Math.PI * 2, rr = Math.sqrt(r()) * R * .95;
+    clouds += `<ellipse cx="${f1(cx + rr * Math.cos(a))}" cy="${f1(cy + rr * Math.sin(a))}" rx="${f1(24 + r() * 46)}" ry="${f1(5 + r() * 9)}" transform="rotate(${f1(-35 + r() * 70)} ${f1(cx + rr * Math.cos(a))} ${f1(cy + rr * Math.sin(a))})" fill="#fff" fill-opacity="${f1(.3 + r() * .3)}"/>`;
+  }
+  const L = (lon, lat, s, cls = 'ss') => { const p = P(lon, lat); return txt(p[0], p[1], s, cls); };
+  const pt = P(-8.2, 39.6);
+  MARK[1] = [cx, cy];
+  EXTRA_DEFS += `<clipPath id="clipEarth"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath><clipPath id="clipAfr"><path d="${d('africa')}"/></clipPath><clipPath id="clipEur"><path d="${d('eurasia')}"/></clipPath>`;
+  return `
+  <circle cx="${cx}" cy="${cy}" r="${R + 20}" fill="url(#gAtm)"/>
+  <circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#gOcean)"/>
+  <g clip-path="url(#clipEarth)">${land}${sand}${lakes}${ice}
+    <g filter="url(#fBlur)">${clouds}</g></g>
+  <circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#gShade)"/>
+  <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#9fdcff" stroke-opacity=".4" stroke-width="2"/>
+  ${L(14, 49, 'Europa')}${L(18, 6, 'África')}${L(-34, 22, 'Oceano Atlântico')}${L(-57, -12, 'América do Sul')}
+  ${pingAt(pt[0], pt[1], 6)}${txt(pt[0] - 12, pt[1] - 10, 'Portugal', 'sl', 'end')}
+  <g><circle cx="535" cy="82" r="25" fill="url(#gMoon)"/><circle cx="526" cy="76" r="5" fill="#7d7d88" fill-opacity=".5"/><circle cx="543" cy="90" r="7" fill="#7d7d88" fill-opacity=".45"/><circle cx="541" cy="70" r="3.5" fill="#7d7d88" fill-opacity=".5"/>
+    ${txt(535, 130, 'Lua', 'sl')}${txt(535, 150, '(fora de escala)', 'ss')}</g>`;
+}
+
+/* ---------- NÍVEL 2 · SISTEMA SOLAR ---------- */
+function buildSolar() {
+  const r = rng(21), C = 300;
+  const PL = [['Mercúrio', 40, 3.4, '#b9aea4', 200], ['Vénus', 64, 5.6, '#ebc47c', 118], ['Terra', 88, 6.2, '#3d92e8', -35], ['Marte', 112, 4.4, '#dc6a42', 35],
+              ['Júpiter', 174, 13.5, 'url(#gJup)', 250], ['Saturno', 202, 10.5, '#e8d295', 150], ['Urano', 228, 7.6, '#92e3e8', 322], ['Neptuno', 252, 7.6, '#5272e6', 82]];
+  let s = '';
+  PL.forEach(p => { s += `<circle cx="${C}" cy="${C}" r="${p[1]}" fill="none" stroke="#8b9bea" stroke-opacity=".38" stroke-width="1.2"/>`; });
+  // cintura de asteroides (entre Marte e Júpiter) e cintura de Kuiper (para lá de Neptuno)
+  const belt = [], kuip = [];
+  for (let i = 0; i < 260; i++) { const a = r() * 6.2832, rr = 128 + r() * 22; belt.push([C + rr * Math.cos(a), C + rr * Math.sin(a)]); }
+  for (let i = 0; i < 150; i++) { const a = r() * 6.2832, rr = 268 + r() * 16; kuip.push([C + rr * Math.cos(a), C + rr * Math.sin(a)]); }
+  s += `<g class="spin">${dots(belt, 1.2, '#c9bfae', .85)}</g><g class="spin" style="animation-duration:420s">${dots(kuip, 1, '#9fb4e0', .55)}</g>`;
+  // Sol
+  s += `<circle class="glow" cx="${C}" cy="${C}" r="52" fill="url(#gSunH)"/><circle cx="${C}" cy="${C}" r="21" fill="url(#gSun)"/>${txt(C, C + 40, 'Sol', 'ss')}`;
+  // planetas
+  PL.forEach(p => {
+    const x = C + p[1] * Math.cos(rad(p[4])), y = C + p[1] * Math.sin(rad(p[4]));
+    if (p[0] === 'Saturno') s += `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="19" ry="5.5" transform="rotate(-18 ${f1(x)} ${f1(y)})" fill="none" stroke="#d9c58f" stroke-width="3.2"/>`;
+    s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${p[2]}" fill="${p[3]}"/>`;
+    if (p[0] === 'Terra') { s += `<circle cx="${f1(x - 1.5)}" cy="${f1(y - 1)}" r="2.6" fill="#5dbd6e" fill-opacity=".9"/>`; MARK[2] = [x, y]; }
+    const right = x > C;
+    s += txt(x + (right ? 1 : -1) * (p[2] + 6), y + 5, p[0], 'ss', right ? 'start' : 'end');
+  });
+  const ex = MARK[2][0], ey = MARK[2][1];
+  s += pingAt(ex, ey, 10) + txt(ex, ey - 26, 'Estamos aqui', 'sl');
+  s += txt(C, 484, 'Cintura de asteroides', 'ss') + txt(588, 26, 'Nuvem de Oort: muito mais longe ➜', 'ss', 'end');
+  return s;
+}
+
+/* ---------- NÍVEL 3 · BRAÇO DE ORIONTE (esquema da vizinhança do Sol) ---------- */
+function buildOrion() {
+  const r = rng(33);
+  const bands = [
+    { p: [[-10, 30], [300, 150], [610, 10]], n: 380, sg: 32, w: .8, col: '#9db8ff', name: 'Braço de Sagitário', lx: 14, ly: 84, a: 'start' },
+    { p: [[-10, 270], [300, 400], [610, 250]], n: 620, sg: 40, w: 1, col: '#c3d6ff', name: 'Braço de Orionte', lx: 586, ly: 232, a: 'end', main: true },
+    { p: [[-10, 520], [300, 650], [610, 500]], n: 380, sg: 32, w: .8, col: '#9db8ff', name: 'Braço de Perseu', lx: 14, ly: 532, a: 'start' }
+  ];
+  let s = '';
+  bands.forEach(b => {
+    const [p0, p1, p2] = b.p;
+    s += `<path d="${'M' + p0.join(' ') + 'Q' + p1.join(' ') + ' ' + p2.join(' ')}" fill="none" stroke="${b.main ? '#6f8cff' : '#4f64c8'}" stroke-opacity="${b.main ? .30 : .22}" stroke-width="${b.main ? 120 : 90}" stroke-linecap="round" filter="url(#fBlur2)"/>`;
+    const pts = [], hot = [];
+    for (let i = 0; i < b.n; i++) { const t = r(), c = bez(p0, p1, p2, t), nn = bezN(p0, p1, p2, t), o = gauss(r) * b.sg; (i % 9 ? pts : hot).push([c[0] + nn[0] * o, c[1] + nn[1] * o]); }
+    s += dots(pts, 1.25, b.col, .75) + dots(hot, 2, '#ffffff', .9);
+    s += txt(b.lx, b.ly, b.name, b.main ? 'sl' : 'ss', b.a);
+  });
+  // a posição do Sol: perto do bordo interior do braço
+  const sun = [238, 300]; MARK[3] = sun;
+  s += `<circle cx="293" cy="344" r="30" fill="url(#gNeb)"/>${dots([[293, 344], [288, 340], [298, 349], [291, 350]], 2.2, '#fff', 1)}${txt(300, 392, 'Nebulosa de Orionte', 'ss')}`;
+  const pl = []; for (let i = 0; i < 9; i++) pl.push([211 + gauss(r) * 3.4, 262 + gauss(r) * 3.4]);
+  s += `<circle cx="211" cy="262" r="12" fill="url(#gHaze)"/>${dots(pl, 1.6, '#cfe4ff', 1)}${txt(200, 252, 'Plêiades', 'ss', 'end')}`;
+  s += pingAt(sun[0], sun[1], 8) + txt(sun[0] + 14, sun[1] + 24, 'Sistema Solar', 'sl', 'start');
+  s += txt(14, 26, '↑ Centro da galáxia, a ≈ 26 000 a.l.', 'ss', 'start') + txt(588, 590, 'Esquema da vizinhança do Sol', 'ss', 'end');
+  return s;
+}
+
+/* ---------- NÍVEL 4 · VIA LÁCTEA (espiral barrada, vista de cima) ---------- */
+function buildMilkyWay() {
+  const r = rng(44), C = 300, K = .2126, R0 = 70, R1 = 250;
+  let s = `<circle cx="${C}" cy="${C}" r="262" fill="url(#gDisc)"/>`;
+  s += `<circle cx="${C}" cy="${C}" r="${R1}" fill="none" stroke="#9fb3ff" stroke-opacity=".4" stroke-width="1.5" stroke-dasharray="6 7"/>`;
+  const names = ['Braço Exterior', 'Braço Escudo-Centauro', 'Braço de Sagitário', 'Braço de Perseu'];
+  const lab = [];
+  for (let j = 0; j < 4; j++) {
+    const th0 = rad(45 + 90 * j), pts = spiralPts(C, C, R0, R1, th0, K, -1, 110);
+    s += `<path d="${pathOf(pts)}" fill="none" stroke="#7d96ff" stroke-opacity=".16" stroke-width="30" stroke-linecap="round" filter="url(#fBlur2)"/>`;
+    s += `<path d="${pathOf(pts)}" fill="none" stroke="#bcd0ff" stroke-opacity=".30" stroke-width="9" stroke-linecap="round"/>`;
+    const st = [], hii = [];
+    for (let i = 0; i < 230; i++) { const rr = R0 * Math.pow(R1 / R0, r()), th = th0 - Math.log(rr / R0) / K, o = gauss(r) * (4 + rr * .035); st.push([C + (rr + o) * Math.cos(th) - o * .0, C + (rr + o) * Math.sin(th)]); }
+    for (let i = 0; i < 16; i++) { const rr = R0 * Math.pow(R1 / R0, r()), th = th0 - Math.log(rr / R0) / K + gauss(r) * .02; hii.push([C + rr * Math.cos(th), C + rr * Math.sin(th)]); }
+    s += dots(st, 1.25, '#e4ecff', .8) + dots(hii, 2.4, '#ff86c2', .85);
+    const rl = 224, tl = th0 - Math.log(rl / R0) / K; lab.push([C + rl * Math.cos(tl), C + rl * Math.sin(tl), names[j]]);
+  }
+  // estrelas dispersas pelo disco
+  const sc = []; for (let i = 0; i < 260; i++) { const a = r() * 6.2832, rr = Math.pow(r(), .75) * R1; sc.push([C + rr * Math.cos(a), C + rr * Math.sin(a)]); }
+  s += dots(sc, 1, '#cdd9ff', .5);
+  // bojo central e barra
+  s += `<circle cx="${C}" cy="${C}" r="70" fill="url(#gCore)"/>`;
+  s += `<g transform="rotate(45 ${C} ${C})"><ellipse cx="${C}" cy="${C}" rx="78" ry="19" fill="url(#gHazeW)"/><ellipse cx="${C}" cy="${C}" rx="62" ry="11" fill="#ffe3a8" fill-opacity=".55"/></g>`;
+  s += `<circle cx="${C}" cy="${C}" r="9" fill="#fff6d0"/>`;
+  // esporão de Orionte e Sol (a ≈ 26 000 a.l. do centro → 130 unidades)
+  const sun = [C, C + 130]; MARK[4] = sun;
+  s += `<path d="M${sun[0] - 30} ${sun[1] + 12}Q${sun[0]} ${sun[1] - 4} ${sun[0] + 34} ${sun[1] - 22}" fill="none" stroke="#ffe08a" stroke-opacity=".85" stroke-width="5" stroke-linecap="round"/>`;
+  s += pingAt(sun[0], sun[1], 8) + txt(sun[0] + 16, sun[1] + 30, 'Estamos aqui', 'sl', 'start') + txt(sun[0] - 22, sun[1] + 22, 'Braço de Orionte', 'ss', 'end');
+  lab.forEach(l => { s += txt(l[0], l[1], l[2], 'ss', l[0] > C ? 'start' : 'end'); });
+  s += txt(C + 16, C - 20, 'Barra e centro', 'ss', 'start');
+  s += txt(588, 590, 'Vista de cima (esquema)', 'ss', 'end');
+  return s;
+}
+
+/* ---------- NÍVEL 5 · GRUPO LOCAL ---------- */
+function miniGalaxy(x, y, size, rot, tilt, warm) {
+  const arms = [0, 3.14159].map(o => pathOf(spiralPts(0, 0, size * .22, size, o, .3, -1, 28))).map(d => `<path d="${d}" fill="none" stroke="${warm ? '#ffe0a8' : '#d8e6ff'}" stroke-opacity=".9" stroke-width="${f1(size * .1 + .8)}" stroke-linecap="round"/>`).join('');
+  return `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${rot}) scale(1 ${tilt})"><circle r="${f1(size * 1.55)}" fill="url(#${warm ? 'gHazeW' : 'gHaze'})"/>${arms}<circle r="${f1(size * .24)}" fill="#fff3c8"/></g>`;
+}
+function buildLocalGroup() {
+  const r = rng(55), mw = [237, 318], m31 = [364, 285], m33 = [388, 246];
+  let s = `<circle cx="300" cy="300" r="250" fill="none" stroke="#9fb3ff" stroke-opacity=".5" stroke-width="2" stroke-dasharray="7 8"/>`;
+  const dw = [];
+  for (let i = 0; i < 34; i++) { let x, y; do { x = 300 + gauss(r) * 85 + (i % 2 ? 20 : -20); y = 300 + gauss(r) * 85; } while (Math.hypot(x - 300, y - 300) > 235); dw.push([x, y]); }
+  s += dots(dw, 2.2, '#bcd0ff', .85) + dots(dw.slice(0, 12), 5.5, '#8fb0ff', .18);
+  // linha entre a Via Láctea e Andrómeda
+  s += `<line x1="${mw[0]}" y1="${mw[1]}" x2="${m31[0]}" y2="${m31[1]}" stroke="#ffd04d" stroke-opacity=".7" stroke-width="2" stroke-dasharray="5 5"/>`;
+  s += txt(300, 270, '≈ 2,5 milhões de a.l.', 'ss', 'middle', 'transform="rotate(-14 300 270)"');
+  s += miniGalaxy(m31[0], m31[1], 29, -35, .42, true) + miniGalaxy(m33[0], m33[1], 15, 10, .8, false) + miniGalaxy(mw[0], mw[1], 21, 20, .7, false);
+  s += dots([[207, 348], [199, 354]], 3.4, '#dbe8ff', .95);                // Nuvens de Magalhães
+  MARK[5] = mw;
+  s += pingAt(mw[0], mw[1], 13) + txt(mw[0] - 20, mw[1] - 30, 'Estamos aqui', 'sl', 'end') + txt(mw[0] + 6, mw[1] + 52, 'Via Láctea', 'sl');
+  s += txt(m31[0] + 26, m31[1] + 44, 'Andrómeda', 'sl', 'start') + txt(m33[0] + 20, m33[1] - 12, 'Triângulo', 'ss', 'start') + txt(188, 388, 'Nuvens de Magalhães', 'ss', 'end');
+  s += txt(404, 36, 'Grupo Local: ≈ 10 milhões de a.l.', 'sl') + txt(588, 590, 'Galáxias desenhadas maiores do que na realidade', 'ss', 'end');
+  return s;
+}
+
+/* ---------- NÍVEL 6 · SUPERAGLOMERADO DA VIRGEM ---------- */
+function buildVirgo() {
+  const r = rng(66), C = 300, virgo = [340, 218], lg = [200, 445]; MARK[6] = lg;
+  const nodes = [];
+  for (let i = 0; i < 16; i++) nodes.push({ x: virgo[0] + gauss(r) * 34, y: virgo[1] + gauss(r) * 34, s: .6 + r() * .6 });
+  for (let i = 0; i < 50; i++) { let x, y; do { x = 300 + (r() - .5) * 540; y = 300 + (r() - .5) * 540; } while (Math.hypot(x - C, y - C) > 262); nodes.push({ x, y, s: .5 + r() * .8 }); }
+  for (let i = 0; i < 3; i++) nodes.push({ x: lg[0] + gauss(r) * 30, y: lg[1] + gauss(r) * 24, s: .55 });
+  let s = `<circle cx="${C}" cy="${C}" r="270" fill="none" stroke="#9fb3ff" stroke-opacity=".45" stroke-width="2" stroke-dasharray="7 8"/>`;
+  // filamentos: cada nó liga-se aos 2 vizinhos mais próximos
+  let lines = '';
+  nodes.forEach((a, i) => {
+    nodes.map((b, j) => [j, Math.hypot(a.x - b.x, a.y - b.y)]).filter(q => q[0] !== i && q[1] < 130).sort((p, q) => p[1] - q[1]).slice(0, 2).forEach(q => {
+      const b = nodes[q[0]], mx = (a.x + b.x) / 2 + gauss(r) * 6, my = (a.y + b.y) / 2 + gauss(r) * 6;
+      lines += `M${f1(a.x)} ${f1(a.y)}Q${f1(mx)} ${f1(my)} ${f1(b.x)} ${f1(b.y)}`;
+    });
+  });
+  s += `<path d="${lines}" fill="none" stroke="#9db4ff" stroke-opacity=".3" stroke-width="1.6"/>`;
+  const gal = [];
+  nodes.forEach(n => {
+    const rr = 7 + n.s * 10;
+    s += `<circle cx="${f1(n.x)}" cy="${f1(n.y)}" r="${f1(rr)}" fill="url(#gClus)"/>`;
+    for (let i = 0; i < 9; i++) gal.push([n.x + gauss(r) * rr * .7, n.y + gauss(r) * rr * .7]);
+  });
+  s += dots(gal, 1.15, '#fff1d4', .85);
+  s += `<circle cx="${virgo[0]}" cy="${virgo[1]}" r="38" fill="url(#gClus)"/><circle cx="${virgo[0]}" cy="${virgo[1]}" r="12" fill="#fff5d8" fill-opacity=".9"/>`;
+  s += `<line x1="${lg[0]}" y1="${lg[1]}" x2="${virgo[0]}" y2="${virgo[1]}" stroke="#ffd04d" stroke-opacity=".75" stroke-width="2" stroke-dasharray="5 6"/>`;
+  s += txt(284, 340, '≈ 54 milhões de a.l.', 'ss', 'middle', 'transform="rotate(-58 284 340)"');
+  s += txt(virgo[0], virgo[1] - 48, 'Aglomerado da Virgem', 'sl');
+  s += pingAt(lg[0], lg[1], 9) + txt(lg[0] + 4, lg[1] + 34, 'Grupo Local: estamos aqui', 'sl', 'middle');
+  s += txt(404, 36, '≈ 110 milhões de a.l. de diâmetro', 'sl') + txt(588, 590, 'Cada mancha = grupo ou aglomerado', 'ss', 'end');
+  return s;
+}
+
+/* ---------- NÍVEL 7 · UNIVERSO OBSERVÁVEL (teia cósmica + radiação cósmica de fundo) ---------- */
+function buildUniverse() {
+  const r = rng(77), C = 300, RU = 232; MARK[7] = [C, C];
+  let s = `<circle cx="${C}" cy="${C}" r="262" fill="url(#gUni)"/>`;
+  // anel da radiação cósmica de fundo (manchas de cor) — a luz mais antiga
+  s += `<circle cx="${C}" cy="${C}" r="248" fill="none" stroke="#ff8a4a" stroke-opacity=".22" stroke-width="24"/>`;
+  const pal = ['#ff9f43', '#ff6b4a', '#ffd166', '#5a7bff', '#3a56e0', '#ff7aa8'];
+  let ring = '';
+  for (let i = 0; i < 110; i++) { const a = r() * 6.2832, rr = 248 + gauss(r) * 5; ring += `<circle cx="${f1(C + rr * Math.cos(a))}" cy="${f1(C + rr * Math.sin(a))}" r="${f1(5 + r() * 8)}" fill="${pal[Math.floor(r() * pal.length)]}" fill-opacity=".55"/>`; }
+  s += `<g filter="url(#fBlur)">${ring}</g>`;
+  // teia cósmica: nós ligados por filamentos, com vazios entre eles
+  const nodes = [];
+  for (let i = 0; i < 120; i++) { const a = r() * 6.2832, rr = Math.sqrt(r()) * (RU - 12); nodes.push([C + rr * Math.cos(a), C + rr * Math.sin(a)]); }
+  let lines = ''; const gx = [];
+  nodes.forEach((a, i) => {
+    nodes.map((b, j) => [j, Math.hypot(a[0] - b[0], a[1] - b[1])]).filter(q => q[0] > i && q[1] < 78).sort((p, q) => p[1] - q[1]).slice(0, 2).forEach(q => {
+      const b = nodes[q[0]]; lines += `M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}`;
+      for (let k = 0; k < 9; k++) { const t = r(); gx.push([a[0] + (b[0] - a[0]) * t + gauss(r) * 2.5, a[1] + (b[1] - a[1]) * t + gauss(r) * 2.5]); }
+    });
+  });
+  s += `<path d="${lines}" fill="none" stroke="#8fb0ff" stroke-opacity=".13" stroke-width="2.2"/>` + dots(gx, 1.1, '#d6e4ff', .8) + dots(nodes, 2, '#fff', .85);
+  s += `<circle cx="${C}" cy="${C}" r="${RU + 14}" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="1"/>`;
+  // raio
+  const ang = rad(-38), ex = C + 244 * Math.cos(ang), ey = C + 244 * Math.sin(ang);
+  s += `<line x1="${C}" y1="${C}" x2="${f1(ex)}" y2="${f1(ey)}" stroke="#ffd04d" stroke-width="2" stroke-dasharray="6 5"/><circle cx="${f1(ex)}" cy="${f1(ey)}" r="4.5" fill="#ffd04d"/>`;
+  s += txt(C + 112 * Math.cos(ang) , C + 112 * Math.sin(ang) - 8, 'raio ≈ 46,5 mil milhões de a.l.', 'ss', 'middle', `transform="rotate(-38 ${f1(C + 112 * Math.cos(ang))} ${f1(C + 112 * Math.sin(ang) - 8)})"`);
+  s += pingAt(C, C, 7) + txt(C - 14, C + 34, 'Estamos aqui', 'sl', 'end') + txt(C - 14, C + 54, '(Superaglomerado da Virgem)', 'ss', 'end');
+  s += txt(C, 506, 'Anel: a luz mais antiga que se deteta', 'ss') + txt(588, 590, 'Cada ponto = galáxia ou aglomerado', 'ss', 'end');
+  return s;
+}
+
+let EXTRA_DEFS = '';
+function buildAllLayers() {
+  EXTRA_DEFS = '';
+  const html = [buildEarth(), buildSolar(), buildOrion(), buildMilkyWay(), buildLocalGroup(), buildVirgo(), buildUniverse()];
+  return { layers: html.map((h, i) => `<g class="layer" id="L${i + 1}">${h}</g>`).join(''), defs: DEFS + EXTRA_DEFS };
+}
+
+/* =====================================================================
+   PARTE 4 — ESTADO, PREFERÊNCIAS E NAVEGAÇÃO
+   ===================================================================== */
+const KEY = 'endereco-cosmico-v1';
+const S = Object.assign({ points: 0, awarded: {}, seen: [], astros: {}, order: { done: false }, dialogs: {}, prefs: {} }, store.get(KEY, {}));
+const save = () => store.set(KEY, S);
+const mq = q => !!(window.matchMedia && window.matchMedia(q).matches);
+const PR = S.prefs;
+if (PR.theme == null) PR.theme = mq('(prefers-contrast: more)') ? 'contrast' : mq('(prefers-color-scheme: light)') ? 'light' : 'dark';
+if (PR.fs == null) PR.fs = 0;
+if (PR.easy == null) PR.easy = false;
+if (PR.dys == null) PR.dys = false;
+if (PR.calm == null) PR.calm = mq('(prefers-reduced-motion: reduce)');
+
+/* Aplica as preferências ao documento e atualiza os botões do painel */
+function applyPrefs() {
+  const h = document.documentElement, px = 18 + PR.fs * 2;
+  h.dataset.theme = PR.theme;
+  h.style.setProperty('--fs', px + 'px');
+  h.classList.toggle('dys', !!PR.dys);
+  h.classList.toggle('calm', !!PR.calm);
+  document.body.classList.toggle('easy', !!PR.easy);
+  $('#btnEasy').setAttribute('aria-checked', PR.easy);
+  $('#btnDys').setAttribute('aria-checked', PR.dys);
+  $('#btnCalm').setAttribute('aria-checked', PR.calm);
+  $$('[data-act="theme"]').forEach(b => b.setAttribute('aria-checked', b.dataset.v === PR.theme));
+  $('#fsOut').textContent = Math.round(px / 18 * 100) + '%';
+  $('[data-act="fs"][data-v="-1"]').disabled = PR.fs <= -2;
+  $('[data-act="fs"][data-v="1"]').disabled = PR.fs >= 4;
+}
+
+/* Pontos: nunca diminuem. «once» = só conta a primeira vez (por chave). */
+function addPoints(pts, key) {
+  if (key) { if (S.awarded[key]) return 0; S.awarded[key] = pts; }
+  S.points += pts; save(); showPoints(true); return pts;
+}
+function showPoints(bump) {
+  $('#ptsN').textContent = num(S.points);
+  if (bump) { const p = $('#pts'); p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); }
+}
+
+/* Separadores (tabs) */
+let TAB = 'zoom';
+function showTab(v, focus) {
+  TAB = v;
+  ['zoom', 'luz', 'jogo'].forEach(k => {
+    const on = k === v, t = $('#tab-' + k);
+    t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
+    $('#panel-' + k).hidden = !on;
+    if (on && focus) t.focus();
+  });
+  if (v !== 'zoom') stopTrip();
+  if (v !== 'luz') stopLight();
+  window.scrollTo({ top: 0, behavior: PR.calm ? 'auto' : 'smooth' });
+}
+
+/* =====================================================================
+   PARTE 5 — MÓDULO 1 · ZOOM CÓSMICO
+   ===================================================================== */
+let level = 1, tripTimer = null, layerEls = [];
+const SMALL = .07, BIG = 1 / SMALL, CEN = [300, 300];
+
+function initZoom() {
+  const { layers, defs } = buildAllLayers();
+  $('#defs').innerHTML = defs;
+  $('#bg').innerHTML = buildStarfield();
+  const lg = $('#layers'); lg.innerHTML = layers; lg.classList.add('notrans');
+  layerEls = $$('.layer', lg);
+  nbTree($('#stageSvg'));
+  $('#dots').innerHTML = LEVELS.map((l, i) => `<button data-act="lvl" data-v="${i + 1}" aria-label="Nível ${i + 1}: ${l.nome}" title="${l.nome}"><span class="di" aria-hidden="true">${l.icon}</span><span class="dn">${l.curto}</span></button>`).join('');
+  goLevel(1, { silent: true });
+  requestAnimationFrame(() => requestAnimationFrame(() => lg.classList.remove('notrans')));   // só depois do 1.º desenho há transições
+}
+
+/* Cada camada vai para o seu estado: visível (1), encolhida para o ponto onde estávamos, ou «ampliada» à espera */
+function applyLayers() {
+  layerEls.forEach((g, i) => {
+    const L = i + 1; let tf = 'translate(0px, 0px) scale(1)', op = 1;
+    if (L < level) { const m = MARK[L + 1]; tf = `translate(${f1(m[0] - SMALL * CEN[0])}px, ${f1(m[1] - SMALL * CEN[1])}px) scale(${SMALL})`; op = 0; }
+    else if (L > level) { const m = MARK[L]; tf = `translate(${f1(CEN[0] - BIG * m[0])}px, ${f1(CEN[1] - BIG * m[1])}px) scale(${f1(BIG)})`; op = 0; }
+    g.style.transform = tf; g.style.opacity = op;
+    g.classList.toggle('off', Math.abs(L - level) > 1);
+  });
+}
+
+function goLevel(n, o = {}) {
+  n = Math.max(1, Math.min(7, n | 0));
+  if (!o.keepTrip) stopTrip();
+  level = n;
+  if (!S.seen.includes(n)) { S.seen.push(n); save(); }
+  applyLayers();
+  const d = LEVELS[n - 1];
+  $('#stageT').textContent = d.alt;
+  $('#stageTag').textContent = `${n} · ${d.nome}`;
+  const sc = SCALES[n - 1], sb = $('#scaleBar');
+  sb.classList.toggle('warn', !sc);
+  setHTML(sb, sc ? `<i></i><span>${sc.label}</span>` : '<span>⚠ Fora de escala</span>');
+  updateScaleBar();
+  const rg = $('#zoomRange'); rg.value = n; rg.setAttribute('aria-valuetext', `Nível ${n}: ${d.nome}`);
+  $('#btnIn').disabled = n <= 1; $('#btnOut').disabled = n >= 7;
+  $$('#dots button').forEach((b, i) => { b.setAttribute('aria-current', i + 1 === n); b.classList.toggle('seen', S.seen.includes(i + 1)); });
+  renderSheet();
+  const c = $('#chipZoom'); c.textContent = `Níveis explorados: ${S.seen.length}/7`; c.classList.toggle('done', S.seen.length === 7);
+  if (!o.silent) say(`Nível ${n} de 7: ${d.nome}`);
+}
+
+/* A régua tem de acompanhar o tamanho do palco (o desenho tem 600 unidades de largura) */
+function updateScaleBar() {
+  const sc = SCALES[level - 1], i = $('#scaleBar i'); if (!sc || !i) return;
+  i.style.width = Math.round(sc.u / 600 * $('#stage').clientWidth) + 'px';
+}
+window.addEventListener('resize', updateScaleBar);
+
+/* Ficha de dados do nível atual */
+function renderSheet() {
+  const d = LEVELS[level - 1];
+  const chain = LEVELS.map((l, i) => `<span class="${i === level - 1 ? 'on' : ''}">${l.postal}</span>`).join('<i aria-hidden="true"> › </i>');
+  const addr = LEVELS.map((l, i) => `<li class="${i === level - 1 ? 'now' : i >= level ? 'future' : ''}">${l.icon} ${l.nome}</li>`).join('');
+  const ticks = [4, 7, 10, 13, 16, 19, 22].map(k => `<span class="tick" style="left:${f1((k - 3.5) / 21 * 100)}%"></span>`).join('');
+  const pts = LEVELS.map((l, i) => `<span class="pt ${i === level - 1 ? 'on' : ''} ${i % 2 ? 'up' : ''}" style="left:${f1((l.logKm - 3.5) / 21 * 100)}%" title="${l.nome}">${i + 1}</span>`).join('');
+  setHTML($('#sheet'), `
+    <div class="nivel">Nível ${level} de 7 · Analogia postal: ${d.postal}</div>
+    <h3><span class="big" aria-hidden="true">${d.icon}</span>${d.nome}</h3>
+    <p class="full-only">${d.resumo}</p>
+    <ul class="pict easy-only">${d.facil.map(f => `<li><span class="pic" aria-hidden="true">${f[0]}</span>${f[1]}</li>`).join('')}</ul>
+
+    <div class="facts">
+      <div class="fact"><span class="ic" aria-hidden="true">📏</span><b class="fk">Diâmetro típico</b><span class="fv">${d.diam}</span></div>
+      <div class="fact"><span class="ic" aria-hidden="true">📍</span><b class="fk">${level === 1 ? 'Ponto de partida' : 'Distância ao nível anterior'}</b><span class="fv">${d.anterior}</span></div>
+      <div class="fact"><span class="ic" aria-hidden="true">⏱️</span><b class="fk">Tempo que a luz demora a percorrê-lo</b><span class="fv">${d.luz}</span></div>
+      <div class="fact"><span class="ic" aria-hidden="true">📮</span><b class="fk">Analogia postal: ${d.postal}</b><span class="fv"><span class="full-only">${d.postalTxt}</span><span class="chain">${chain}</span></span></div>
+    </div>
+    ${d.nota ? `<p class="escala-note hide-easy">${d.nota}</p>` : ''}
+
+    <div class="mf">
+      <div class="mito"><b>❌ Mito</b><span class="full-only">${d.mito}</span><span class="easy-only">${d.mitoE}</span></div>
+      <div class="facto"><b>✅ Facto</b><span class="full-only">${d.facto}</span><span class="easy-only">${d.factoE}</span></div>
+    </div>
+    <div class="sabias hide-easy"><b>💡 Sabias que…</b> ${d.sabias}</div>
+
+    <div class="airmail"><div class="addr"><h4>✉️ A tua morada cósmica</h4><ol>${addr}</ol></div></div>
+
+    <div class="ruler hide-easy">
+      <h4>Régua de tamanhos</h4>
+      <div class="rbar" role="img" aria-label="Régua que compara os tamanhos dos 7 níveis; cada risco é 1 000 vezes maior do que o anterior">${ticks}${pts}</div>
+      <small>Cada risco da régua é <b>1 000 vezes</b> maior do que o anterior. Só em 7 níveis passamos de milhares de km a milhares de milhões de anos-luz!</small>
+    </div>`);
+  const sh = $('#sheet'); sh.style.animation = 'none'; void sh.offsetWidth; sh.style.animation = '';
+}
+
+/* Viagem guiada: avança sozinha de 7 em 7 segundos */
+function stopTrip() {
+  if (tripTimer) { clearInterval(tripTimer); tripTimer = null; }
+  const b = $('#btnTrip'); if (b) { b.setAttribute('aria-pressed', 'false'); b.textContent = '▶ Viagem guiada'; }
+}
+function toggleTrip() {
+  if (tripTimer) { stopTrip(); return; }
+  if (level >= 7) goLevel(1, { keepTrip: true });
+  const b = $('#btnTrip'); b.setAttribute('aria-pressed', 'true'); b.textContent = '⏸ Parar viagem';
+  tripTimer = setInterval(() => { if (level >= 7) { stopTrip(); return; } goLevel(level + 1, { keepTrip: true }); if (level >= 7) setTimeout(stopTrip, 100); }, 7000);
+}
+
+/* =====================================================================
+   PARTE 6 — MÓDULO 2 · MÁQUINA DO TEMPO DA LUZ
+   Fluxo «Prevê → Observa → Explica»:
+     1) o aluno escolhe um astro e vê a distância;
+     2) faz a previsão (Q1) com feedback formativo imediato;
+     3) a simulação mostra a luz a viajar e o cálculo t = d ÷ c;
+     4) uma pergunta de desafio (Q2) pede-lhe que raciocine sobre o passado.
+   ===================================================================== */
+const ANIM_MS = 6500;                                    // duração da animação da luz
+let AN = null, lightRaf = 0;
+
+/* Garante que o feedback fica visível depois de uma resposta */
+function keepInView(sel) { const e = $(sel); if (e) e.scrollIntoView({ block: 'nearest', behavior: PR.calm ? 'auto' : 'smooth' }); }
+function stopLight() { cancelAnimationFrame(lightRaf); lightRaf = 0; }
+
+function renderAstroPicker() {
+  setHTML($('#astros'), ASTROS.map(a => `
+    <button class="astro ${S.astros[a.id] ? 'done' : ''}" data-act="astro" data-v="${a.id}" aria-pressed="${AN && AN.a.id === a.id}">
+      <span class="ai" aria-hidden="true">${a.icon}</span><b>${a.nome}</b><small>${a.dTxt}</small>
+    </button>`).join(''));
+  const n = Object.keys(S.astros).length, c = $('#chipLuz');
+  c.textContent = `Astros explorados: ${n}/5`; c.classList.toggle('done', n === 5);
+}
+
+/* Símbolos SVG simples para cada astro (lado esquerdo da simulação) */
+function astroGlyph(id) {
+  const g = {
+    lua: '<circle cx="90" cy="110" r="34" fill="url(#gMoon)"/><circle cx="78" cy="100" r="7" fill="#7d7d88" fill-opacity=".5"/><circle cx="100" cy="122" r="9" fill="#7d7d88" fill-opacity=".45"/>',
+    sol: '<circle cx="90" cy="110" r="64" fill="url(#gSunH)"/><circle cx="90" cy="110" r="36" fill="url(#gSun)"/>',
+    proxima: '<circle cx="90" cy="110" r="46" fill="#ff5a3c" fill-opacity=".25"/><circle cx="90" cy="110" r="20" fill="#ff6a45"/><circle cx="90" cy="110" r="9" fill="#ffb08a"/>',
+    deneb: '<circle cx="90" cy="110" r="62" fill="#7fb4ff" fill-opacity=".22"/><circle cx="90" cy="110" r="30" fill="#bcd8ff"/><circle cx="90" cy="110" r="14" fill="#fff"/><path d="M90 40v140M20 110h140" stroke="#cfe4ff" stroke-width="2" stroke-opacity=".6"/>',
+    andromeda: `<g transform="translate(90 110) rotate(-30) scale(1 .5)"><circle r="62" fill="url(#gHazeW)"/>${[0, 3.14159].map(o => `<path d="${pathOf(spiralPts(0, 0, 9, 52, o, .3, -1, 28))}" fill="none" stroke="#ffe0a8" stroke-width="5" stroke-linecap="round"/>`).join('')}<circle r="9" fill="#fff3c8"/></g>`
+  };
+  return g[id];
+}
+
+function pickAstro(id) {
+  stopLight();
+  const a = ASTROS.find(x => x.id === id), t = lightSeconds(a);
+  const half = fmtDur(t / 2);
+  AN = { a, t, q1: { tries: 0, done: false, wrong: new Set(), order: shuffle([0, 1, 2, 3]) }, q2: { tries: 0, done: false, wrong: new Set(), order: shuffle([0, 1, 2]) }, shown: !!S.astros[id], half };
+  renderAstroPicker();
+  const yr = new Date().getFullYear();
+  if (id === 'deneb') {                                  // século de onde partiu a luz (calculado a partir da data de hoje)
+    const y = Math.round(yr - a.dAl), bc = 1 - y;       // ano astronómico → a.C.
+    const cent = Math.ceil(bc / 100);
+    a.extra = `A luz de Deneb que vês hoje partiu no século ${roman(cent)} a.C., no tempo dos primeiros filósofos gregos, como Tales de Mileto.`;
+    a.quando = `no século ${roman(cent)} a.C.`;
+  }
+  renderAstroBody();
+  say(`Escolheste ${a.nome}, a ${a.dTxt.replace('≈ ', 'cerca de ')}.`);
+}
+
+function renderAstroBody() {
+  const { a, t } = AN;
+  setHTML($('#lightBody'), `
+  <div class="zoom-grid">
+    <div>
+      <div class="card">
+        <h3>${a.icon} ${a.nome} <small>— ${a.tipo}</small></h3>
+        <div class="sim" id="sim"><svg viewBox="0 0 800 220" role="img" aria-label="Simulação: a luz viaja de ${a.nome} até à Terra">
+          <rect width="800" height="220" fill="#050818"/>
+          <path d="${(() => { const r = rng(5), p = []; for (let i = 0; i < 70; i++) p.push('M' + f1(r() * 800) + ' ' + f1(r() * 220) + 'h.01'); return p.join(''); })()}" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+          <g id="burst" class="burst"><polygon points="90,30 104,84 160,70 118,110 160,150 104,138 90,190 76,138 20,150 62,110 20,70 76,84" fill="#ff9a3c" fill-opacity=".85"/></g>
+          ${astroGlyph(a.id)}
+          <line x1="150" y1="110" x2="650" y2="110" stroke="#8b9bea" stroke-opacity=".5" stroke-width="2" stroke-dasharray="4 8"/>
+          <line id="trail" x1="150" y1="110" x2="150" y2="110" stroke="#ffd04d" stroke-width="5" stroke-linecap="round" stroke-opacity=".7"/>
+          <circle id="photon" cx="150" cy="110" r="10" fill="#fff6c8" stroke="#ffd04d" stroke-width="4"/>
+          <g id="arrive" class="arrive"><circle cx="716" cy="110" r="46" fill="none" stroke="#ffd04d" stroke-width="4"/></g>
+          <circle cx="716" cy="110" r="30" fill="url(#gOcean)"/><path d="M700 100q12-12 24-2t8 22q-18 4-30-6z" fill="#5dbd6e"/>
+        </svg>
+        <div class="sim-legend"><span>${a.icon} ${a.nome}</span><span class="dist">distância: ${a.dTxt}</span><span>🌍 Terra</span></div>
+        <div class="simbar" aria-hidden="true"><i id="simBar"></i></div>
+        <div class="sim-hud"><div><small>Tempo real que já passou</small><div class="clock" id="clock" aria-live="off">0 s</div></div>
+          <small id="speedNote"></small></div>
+        <div class="arrive-msg" id="arriveMsg" hidden>👀 A luz chegou! Já vemos a explosão.</div></div>
+        <div class="sim-ctrl">
+          <button class="btn primary" data-act="play">▶ Lançar a luz</button>
+          <button class="btn" data-act="reveal" id="btnReveal" hidden>Ver já a resposta</button>
+        </div>
+      </div>
+      <div class="card" id="calcCard"></div>
+    </div>
+    <div>
+      <div class="card" id="q1Card"></div>
+      <div class="card" id="q2Card" hidden></div>
+    </div>
+  </div>`);
+  $('#speedNote').textContent = `Na animação, 1 s equivale a ${fmtDur(t / (ANIM_MS / 1000))} reais.`;
+  nbTree($('#speedNote'));
+  renderCalc(); renderQ1(); renderQ2();
+  if (AN.shown) { AN.q1.done = true; renderQ1(); renderCalc(); placeLight(1); }
+}
+
+/* Cálculo t = d ÷ c (o resultado só aparece depois da previsão) */
+function renderCalc() {
+  const { a, t } = AN, open = AN.shown;
+  const byKm = !!a.dKm;
+  const dados = byKm
+    ? `<div class="row"><b>Dados</b><span>d = ${a.dTxt}</span><span>c ≈ 300 000 km/s</span></div>`
+    : `<div class="row"><b>Dados</b><span>d = ${a.dTxt}</span><span>1 a.l. = distância que a luz percorre num ano</span></div>`;
+  const conta = byKm
+    ? `t = d ÷ c = ${num(Math.round(a.dKm))} ÷ ${num(Math.round(C_KMS))} ≈ ${t < 60 ? `<b>${fmtDur(t)}</b>` : `${num(Math.round(t))} s ⇒ <b>${fmtDur(t)}</b>`}`
+    : `Se a luz percorre 1 a.l. em 1 ano, percorre ${a.dTxt.replace('≈ ', '')} em <b>${fmtDur(t)}</b>.`;
+  const cmp = [['🚗 Carro (100 km/h)', 100], ['✈️ Avião (900 km/h)', 900], ['🛰️ Sonda Voyager 1 (61 000 km/h)', 61000]]
+    .map(c => `<tr><td>${c[0]}</td><td>${fmtDur(distKm(a) / c[1] * 3600, 2)}</td></tr>`).join('');
+  setHTML($('#calcCard'), `
+    <h3>🧮 O cálculo</h3>
+    <div class="calc">
+      ${dados}
+      <div class="row"><b>Fórmula</b><span>tempo = distância ÷ velocidade</span></div>
+      <div class="row res ${open ? '' : 'hid'}"><b>Conta</b><span>${open ? conta : '🔒 Faz primeiro a tua previsão (ou carrega em «Ver já a resposta»).'}</span></div>
+    </div>
+    ${open ? `<div class="fb info"><b class="t">${a.id === 'deneb' || a.id === 'andromeda' ? '🕰️ Viagem no tempo' : '💬 Repara'}</b>${a.extra}</div>
+    <details class="hide-easy"><summary><b>E se fosses tu a viajar?</b></summary>
+      <table class="cmp"><tr><th>Meio de transporte</th><th>Tempo até ${a.nome}</th></tr>${cmp}</table>
+      <small>A luz é ≈ ${num(sig(C_KMS * 3600 / 900, 2))} vezes mais rápida do que um avião.</small>
+    </details>` : ''}`);
+}
+
+/* Posição/estado da simulação para um progresso p ∈ [0,1] */
+function placeLight(p) {
+  const x = 150 + 500 * p;
+  const ph = $('#photon'), tr = $('#trail'); if (!ph) return;
+  ph.setAttribute('cx', x); tr.setAttribute('x2', x);
+  $('#clock').textContent = fmtDur(AN.t * p); nbTree($('#clock'));
+  $('#simBar').style.width = (p * 100) + '%';
+  $('#arrive').classList.toggle('on', p >= 1);
+  $('#arriveMsg').hidden = p < 1;
+}
+function playLight() {
+  stopLight();
+  const b = $('#burst'); b.classList.remove('on'); void b.getBoundingClientRect(); b.classList.add('on');
+  const t0 = performance.now(), calm = PR.calm;
+  placeLight(0);
+  const frame = now => {
+    const p = calm ? 1 : Math.min(1, (now - t0) / ANIM_MS);
+    placeLight(p);
+    if (p < 1) lightRaf = requestAnimationFrame(frame); else { lightRaf = 0; say(`A luz chegou à Terra ao fim de ${fmtDur(AN.t)}.`); }
+  };
+  lightRaf = requestAnimationFrame(frame);
+}
+
+/* Revela a resposta (depois de acertar ou por escolha do aluno) */
+function revealLight(autoPlay = true) {
+  AN.shown = true;
+  AN.q1.done = true;
+  renderCalc(); renderQ1(); renderQ2();
+  if (autoPlay) playLight();
+}
+
+/* ---- Q1: a previsão (DOK 2) ---- */
+function q1Options() {
+  const { a, t } = AN;
+  const all = [
+    { t: `Daqui a ${fmtDur(t)}`, ok: true, fb: `A luz demora <b>${fmtDur(t)}</b> a chegar cá, por isso só veríamos a explosão nessa altura.` },
+    { t: 'Agora mesmo, no mesmo instante', fb: 'A luz não é instantânea! Viaja a ≈ 300 000 km/s: muito depressa, mas não de imediato. No dia a dia parece instantânea porque as distâncias na Terra são pequenas.' },
+    { t: a.wrong[0][0], fb: a.wrong[0][1] },
+    { t: a.wrong[1][0], fb: a.wrong[1][1] }
+  ];
+  return AN.q1.order.map(i => all[i]);
+}
+function renderQ1() {
+  const { a, q1 } = AN, opts = q1Options(), L = 'ABCD';
+  const fbs = [...q1.wrong].map(i => `<div class="fb try"><b class="t">💡 Ainda não, mas já aprendeste:</b>${opts[i].fb}</div>`).join('');
+  const win = q1.done ? `<div class="fb ok"><b class="t">🎉 Muito bem!</b>${opts.find(o => o.ok).fb} <br><b>Atenção:</b> a explosão acontece «agora» lá, mas a informação (a luz) leva tempo a chegar.</div>` : '';
+  setHTML($('#q1Card'), `
+    <div class="q"><span class="tag">Pergunta 1 · prevê</span>
+    <h4>${a.cenario}, quando veríamos a explosão na Terra?</h4>
+    <div class="opts" role="group" aria-label="Opções de resposta">${opts.map((o, i) => `
+      <button class="opt ${q1.done && o.ok ? 'ok' : q1.wrong.has(i) ? 'no' : ''}" data-act="q1" data-v="${i}" ${q1.done || q1.wrong.has(i) ? 'disabled' : ''}>
+        <span class="ol">${q1.done && o.ok ? '✓' : q1.wrong.has(i) ? '↺' : L[i]}</span><span>${o.t}</span></button>`).join('')}</div>
+    <div id="q1fb" aria-live="polite">${win}${q1.done ? '' : fbs}</div>
+    ${!q1.done && q1.tries >= 2 ? `<button class="btn" data-act="reveal">Mostrar-me a resposta</button>` : ''}
+    ${q1.done ? '' : '<p class="full-only"><small>Dica: usa t = d ÷ c com os dados do cálculo. Podes tentar as vezes que quiseres: nunca perdes pontos.</small></p>'}
+    </div>`);
+  $('#btnReveal').hidden = AN.shown;
+  if (q1.done) $('#q2Card').hidden = false;
+}
+function answerQ1(i) {
+  const q1 = AN.q1, o = q1Options()[i];
+  if (q1.done || q1.wrong.has(i)) return;
+  q1.tries++;
+  if (o.ok) {
+    const pts = q1.tries === 1 ? 10 : 5;
+    addPoints(pts, `q1:${AN.a.id}`);
+    revealLight(true);
+    say('Resposta certa!');
+  } else { q1.wrong.add(i); renderQ1(); say('Ainda não. ' + o.fb.replace(/<[^>]+>/g, '')); keepInView('#q1fb'); }
+}
+
+/* ---- Q2: raciocínio sobre o passado (DOK 3) ---- */
+function q2Options() {
+  const { a, t, half } = AN;
+  const all = [
+    { t: `Ainda não: faltam ${half} para a luz chegar.`, ok: true, fb: `A luz precisa de <b>${fmtDur(t)}</b> no total. Só passou metade (${half}), por isso ainda falta o mesmo tempo para a vermos.` },
+    { t: 'Sim, já a vemos: a luz sai da explosão e chega logo.', fb: `A luz precisa de ${fmtDur(t)} para chegar. Passou só metade desse tempo, por isso ainda não chegou.` },
+    { t: 'Depende da força da explosão: se for muito forte, a luz chega mais depressa.', fb: 'A luz viaja sempre à mesma velocidade (≈ 300 000 km/s), seja a explosão fraca ou forte. Uma explosão mais forte fica mais brilhante, não mais rápida.' }
+  ];
+  return AN.q2.order.map(i => all[i]);
+}
+function renderQ2() {
+  const { a, q2, half } = AN;
+  if (!AN.q1.done) { $('#q2Card').hidden = true; return; }
+  $('#q2Card').hidden = false;
+  const opts = q2Options(), L = 'ABC';
+  const fbs = [...q2.wrong].map(i => `<div class="fb try"><b class="t">💡 Quase! Pensa assim:</b>${opts[i].fb}</div>`).join('');
+  const win = q2.done ? `<div class="fb ok"><b class="t">🌟 Excelente raciocínio!</b>${opts.find(o => o.ok).fb}<br>Por isso, olhar para o céu é <b>olhar para o passado</b>.</div>` : '';
+  setHTML($('#q2Card'), `
+    <div class="q"><span class="tag">Pergunta 2 · desafio</span>
+    <h4>Imagina que a explosão aconteceu há ${half} (metade do tempo que a luz demora a chegar). Já podemos vê-la?</h4>
+    <div class="opts" role="group">${opts.map((o, i) => `
+      <button class="opt ${q2.done && o.ok ? 'ok' : q2.wrong.has(i) ? 'no' : ''}" data-act="q2" data-v="${i}" ${q2.done || q2.wrong.has(i) ? 'disabled' : ''}>
+        <span class="ol">${q2.done && o.ok ? '✓' : q2.wrong.has(i) ? '↺' : L[i]}</span><span>${o.t}</span></button>`).join('')}</div>
+    <div aria-live="polite">${win}${q2.done ? '' : fbs}</div>
+    ${q2.done ? `<p><span class="chip done">✓ ${a.nome} concluído</span></p>` : ''}
+    </div>`);
+}
+function answerQ2(i) {
+  const q2 = AN.q2, o = q2Options()[i];
+  if (q2.done || q2.wrong.has(i)) return;
+  q2.tries++;
+  if (o.ok) {
+    q2.done = true; addPoints(q2.tries === 1 ? 10 : 5, `q2:${AN.a.id}`);
+    S.astros[AN.a.id] = true; save(); renderAstroPicker(); renderQ2(); say('Resposta certa!');
+  } else { q2.wrong.add(i); renderQ2(); say('Quase. ' + o.fb.replace(/<[^>]+>/g, '')); keepInView('#q2Card .fb:last-of-type'); }
+}
+
+/* =====================================================================
+   PARTE 7 — MÓDULO 3 · DESAFIO DO CARTEIRO CÓSMICO
+   Princípios: nunca se perdem pontos; cada engano traz uma explicação
+   científica e uma frase de reforço positivo.
+   ===================================================================== */
+let GAME = 'order';
+function updateGameChips() {
+  const co = $('#chipOrder'), cd = $('#chipDlg'), n = Object.keys(S.dialogs).length;
+  co.textContent = S.order.done ? 'Ordenação: ✓ concluída' : 'Ordenação: por fazer'; co.classList.toggle('done', !!S.order.done);
+  cd.textContent = `Diálogos: ${n}/${DIALOGS.length}`; cd.classList.toggle('done', n === DIALOGS.length);
+}
+function setMode(v) {
+  GAME = v;
+  $$('[data-act="mode"]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
+  v === 'order' ? ogRender() : dgRender();
+}
+const deDo = s => s.replace(/^o /, 'do ').replace(/^a /, 'da ');                    // «o X» → «do X»
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const withArt = i => i < CARDS.length - 1 ? CARDS[i + 1].contains : CARDS[i - 1].inside;   // «a Terra», «o Sistema Solar»…
+
+/* ---------------------------------------------------------------------
+   3A · ORDENAR (DOK 1): arrastar ou tocar
+   --------------------------------------------------------------------- */
+const OG = { pool: [], slots: [], locked: [], sel: null, hint: 0, checks: 0, done: false, fb: '', pts: 0 };
+function ogNew() {
+  let ids; do { ids = shuffle(CARDS.map(c => c.id)); } while (ids.every((id, i) => CARDS[i].id === id));
+  Object.assign(OG, { pool: ids, slots: Array(7).fill(null), locked: Array(7).fill(false), sel: null, hint: 0, checks: 0, done: false, fb: '', pts: 0 });
+}
+function cardBtn(id, locked) {
+  const c = CARDS.find(x => x.id === id), tag = OG.hint >= 3 ? `<small>${c.size}</small>` : OG.hint >= 2 ? `<small>«${c.postal}»</small>` : '';
+  const inner = `<span class="oi" aria-hidden="true">${c.icon}</span><span class="ot">${c.nome}${tag}</span>`;
+  if (locked) return `<span class="ocard locked">${inner}</span>`;
+  return `<button class="ocard ${OG.sel === id ? 'sel' : ''}" data-card="${id}" aria-pressed="${OG.sel === id}">${inner}</button>`;
+}
+const HINTS = [
+  '',
+  '💡 Cada nível «mora» dentro do seguinte, como as bonecas russas 🪆: a Terra está dentro do Sistema Solar, o Sistema Solar dentro do Braço de Orionte… Descobre quem fica dentro de quem.',
+  '💡 Cada carta mostra agora a sua analogia postal. Numa morada, começa-se pelo mais pequeno: Casa, Rua, Bairro, Cidade, Distrito, País, Mundo.',
+  '💡 Aqui tens os tamanhos aproximados de cada nível. Compara-os!',
+  '💡 Já tens todas as dicas. Usa os tamanhos para ordenar as cartas que faltam.'
+];
+function ogRender() {
+  const slots = OG.slots.map((id, i) => `
+    <li class="slot ${OG.sel && !OG.locked[i] ? 'target' : ''}" data-slot="${i}">
+      <span class="sn" aria-hidden="true">${i + 1}</span>
+      ${id ? cardBtn(id, OG.locked[i]) : `<button class="sempty" data-slot="${i}" aria-label="Posição ${i + 1}${i === 0 ? ' (a mais pequena)' : i === 6 ? ' (a maior)' : ''}: vazia">${OG.sel ? 'Toca aqui para pôr a carta' : 'Posição vazia'}</button>`}
+      <span class="sh" aria-hidden="true">${i === 0 ? 'mais pequeno' : i === 6 ? 'maior' : ''}</span>
+    </li>`).join('');
+  const done = OG.locked.every(Boolean);
+  setHTML($('#gameBody'), `
+    <div class="card">
+      <h3>🪆 Ordena a morada cósmica</h3>
+      <p class="full-only">Ordena os 7 níveis, do <b>mais pequeno</b> (1) ao <b>maior</b> (7). <b>Arrasta</b> as cartas ou <b>toca</b> numa carta e depois no sítio onde a queres pôr. As cartas certas ficam bloqueadas ✓.</p>
+      <ul class="pict easy-only"><li><span class="pic">1️⃣</span>Em cima: o mais pequeno.</li><li><span class="pic">7️⃣</span>Em baixo: o maior.</li><li><span class="pic">👆</span>Toca na carta e depois no lugar.</li></ul>
+      <div class="og-bar">
+        <button class="btn primary big" data-act="ogcheck" ${done ? 'disabled' : ''}><span aria-hidden="true">✔</span> Verificar</button>
+        <button class="btn big" data-act="oghint" ${done ? 'disabled' : ''}><span aria-hidden="true">💡</span> Dica ${OG.hint ? '(' + Math.min(OG.hint, 3) + '/3)' : ''}</button>
+        <button class="btn big" data-act="ognew"><span aria-hidden="true">🔀</span> ${done ? 'Jogar outra vez' : 'Recomeçar'}</button>
+        <span class="chip">Pontos desta ronda: ⭐ ${OG.pts}</span>
+      </div>
+      ${OG.hint ? `<div class="fb info">${HINTS[OG.hint]}</div>` : ''}
+      <div class="order" id="ogArea">
+        <ol class="slots" id="slots" aria-label="Posições, da mais pequena à maior">${slots}</ol>
+        <div><h4>Cartas por ordenar</h4>
+          <div class="pool" id="pool" aria-label="Cartas por ordenar">${OG.pool.length ? OG.pool.map(id => cardBtn(id)).join('') : '<span class="pe">Todas as cartas já estão colocadas.</span>'}</div>
+        </div>
+      </div>
+      <div id="ogFb" aria-live="polite">${OG.fb}</div>
+    </div>`);
+}
+/* Mete uma carta numa posição (troca com a que lá estiver) */
+function ogPlace(id, si) {
+  if (OG.locked[si]) return;
+  const from = OG.slots.indexOf(id), prev = OG.slots[si];
+  if (from >= 0) OG.slots[from] = null; else OG.pool = OG.pool.filter(x => x !== id);
+  if (prev) { if (from >= 0) OG.slots[from] = prev; else OG.pool.push(prev); }
+  OG.slots[si] = id; OG.sel = null;
+}
+function ogToPool(id) {
+  const from = OG.slots.indexOf(id); if (from < 0 || OG.locked[from]) return;
+  OG.slots[from] = null; OG.pool.push(id); OG.sel = null;
+}
+/* Clique/toque (também serve o teclado: Enter/Espaço geram «click») */
+function ogClick(e) {
+  if (dragSuppress) return;
+  const card = e.target.closest('[data-card]'), slot = e.target.closest('[data-slot]');
+  if (card) {
+    const id = card.dataset.card, si = OG.slots.indexOf(id);
+    if (si >= 0) { if (OG.locked[si]) return; if (OG.sel && OG.sel !== id) ogPlace(OG.sel, si); else ogToPool(id); }
+    else OG.sel = OG.sel === id ? null : id;
+    ogRender(); return;
+  }
+  if (slot && OG.sel) { ogPlace(OG.sel, +slot.dataset.slot); ogRender(); }
+}
+function ogCheck() {
+  const placed = OG.slots.map((id, i) => ({ id, i })).filter(x => x.id && !OG.locked[x.i]);
+  if (!placed.length) { OG.fb = `<div class="fb info"><b class="t">👆 Primeiro põe algumas cartas nas posições.</b>Depois carrega em «Verificar». Não há pressa e não se perde nada!</div>`; ogRender(); return; }
+  OG.checks++;
+  const ok = placed.filter(x => CARDS[x.i].id === x.id), bad = placed.filter(x => CARDS[x.i].id !== x.id);
+  ok.forEach(x => { OG.locked[x.i] = true; });
+  bad.forEach(x => { OG.slots[x.i] = null; OG.pool.push(x.id); });
+  let gain = ok.length * 10;
+  const total = OG.locked.filter(Boolean).length, all = total === 7;
+  if (all) { gain += 20; if (OG.checks === 1) gain += 10; S.order.done = true; save(); updateGameChips(); }
+  OG.pts += gain; if (gain) addPoints(gain);
+  const praise = all ? (OG.checks === 1 ? '🏆 Perfeito à primeira! És um verdadeiro carteiro cósmico!' : '🎉 Conseguiste! A morada cósmica está completa.')
+    : ok.length ? `👏 Muito bem! ${ok.length === 1 ? 'Uma carta ficou' : ok.length + ' cartas ficaram'} no sítio certo (+${ok.length * 10} ⭐).` : '🌱 Boa tentativa! Os enganos também ensinam, vê a explicação em baixo.';
+  const why = bad.map(x => {
+    const i = CARDS.findIndex(c => c.id === x.id), c = CARDS[i];
+    const rel = c.contains && c.inside ? `contém ${c.contains} e está dentro ${deDo(c.inside)}. Por isso vem depois ${deDo(c.contains)} e antes ${deDo(c.inside)}.`
+      : c.inside ? `está dentro ${deDo(c.inside)}. Por isso é o mais pequeno de todos e fica em 1.º lugar.`
+      : `contém ${c.contains}. Por isso é o maior de todos e fica em último lugar.`;
+    return `<li><b>${c.icon} ${cap(withArt(i))}</b> (${c.size}) ${rel}</li>`;
+  }).join('');
+  OG.fb = `
+    <div class="fb ${all ? 'ok' : ok.length ? 'ok' : 'info'}"><b class="t">${praise}</b>
+      <span class="full-only">Estão ${total} de 7 no sítio certo.${all ? ` Ganhaste ${gain} ⭐ nesta verificação.` : ' As cartas certas ficam bloqueadas; as outras voltaram para a zona das cartas, prontas para nova tentativa. Nunca perdes pontos!'}</span>
+      <span class="easy-only">${total} de 7 certas.</span></div>
+    ${bad.length ? `<div class="fb try"><b class="t">📘 Vamos perceber os enganos</b><ul>${why}</ul></div>` : ''}
+    ${all ? `<div class="fb info"><b class="t">🪆 Para recordar</b>Cada nível «mora» dentro do seguinte: Terra → Sistema Solar → Braço de Orionte → Via Láctea → Grupo Local → Superaglomerado da Virgem → Universo observável.</div>` : ''}`;
+  ogRender();
+  say(all ? 'Parabéns, a morada está completa!' : `${total} de 7 cartas no sítio certo.`);
+  if (bad.length) $('#ogFb').scrollIntoView({ block: 'nearest', behavior: PR.calm ? 'auto' : 'smooth' });
+}
+
+/* Arrastar com ponteiro (rato, toque ou caneta) */
+let drag = null, dragSuppress = false;
+function dragDown(e) {
+  if (GAME !== 'order' || TAB !== 'jogo' || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  const el = e.target.closest('.ocard[data-card]'); if (!el) return;
+  drag = { id: el.dataset.card, el, x0: e.clientX, y0: e.clientY, on: false, ghost: null, pid: e.pointerId, dx: 0, dy: 0 };
+}
+function dragMove(e) {
+  if (!drag || e.pointerId !== drag.pid) return;
+  if (!drag.on) {
+    if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 8) return;
+    drag.on = true;
+    const r = drag.el.getBoundingClientRect(), g = drag.el.cloneNode(true);
+    g.classList.add('ghost'); g.classList.remove('sel'); g.style.width = r.width + 'px'; g.removeAttribute('data-card');
+    document.body.appendChild(g); drag.ghost = g; drag.dx = drag.x0 - r.left; drag.dy = drag.y0 - r.top;
+    drag.el.classList.add('dragging');
+  }
+  drag.ghost.style.left = (e.clientX - drag.dx) + 'px'; drag.ghost.style.top = (e.clientY - drag.dy) + 'px';
+  e.preventDefault();
+  const t = document.elementFromPoint(e.clientX, e.clientY), s = t && t.closest('.slot'), p = t && t.closest('#pool');
+  $$('.slot.over, .pool.over').forEach(x => x.classList.remove('over'));
+  if (s && !OG.locked[+s.dataset.slot]) s.classList.add('over'); else if (p) p.classList.add('over');
+}
+function dragUp(e) {
+  if (!drag || e.pointerId !== drag.pid) return;
+  const d = drag; drag = null;
+  if (!d.on) return;                                      // foi só um toque: o «click» trata disto
+  const t = document.elementFromPoint(e.clientX, e.clientY), s = t && t.closest('.slot'), p = t && t.closest('#pool');
+  d.ghost.remove();
+  if (s && !OG.locked[+s.dataset.slot]) ogPlace(d.id, +s.dataset.slot); else if (p) ogToPool(d.id);
+  dragSuppress = true; setTimeout(() => { dragSuppress = false; }, 60);
+  ogRender();
+}
+
+/* ---------------------------------------------------------------------
+   3B · DIAGNÓSTICO DE ERROS (DOK 2): diálogos de alunos fictícios
+   --------------------------------------------------------------------- */
+const AV = { Rita: '#ffb3c7', Miguel: '#9fd3ff', Inês: '#c7a6ff', Tomás: '#ffd27a', Beatriz: '#8fe3c0', Duarte: '#ffa985', Matilde: '#f3a6ff', Rodrigo: '#b4e36a' };
+const DG = { order: [], i: 0, step: 'find', findTries: 0, fixTries: 0, badLines: new Set(), badOpts: new Set(), optOrder: [], fin: false, pts: 0, first: 0, hint: false };
+const dgCur = () => DIALOGS.find(d => d.id === DG.order[DG.i]);
+function dgNew() { Object.assign(DG, { order: shuffle(DIALOGS.map(d => d.id)), i: 0, fin: false, pts: 0, first: 0 }); dgStart(); }
+function dgStart() {
+  Object.assign(DG, { step: 'find', findTries: 0, fixTries: 0, badLines: new Set(), badOpts: new Set(), hint: false });
+  DG.optOrder = shuffle(dgCur().opts.map((_, i) => i));
+}
+function dgRender() {
+  if (!DG.order.length) dgNew();
+  if (DG.fin) { dgSummary(); return; }
+  const d = dgCur(), n = DIALOGS.length, side = {}; let k = 0;
+  const bar = `<div class="stepbar" aria-hidden="true">${DG.order.map((_, i) => `<i class="${i < DG.i ? 'on' : i === DG.i ? 'cur' : ''}"></i>`).join('')}</div>`;
+  const lines = d.lines.map((l, i) => {
+    if (!(l.who in side)) side[l.who] = k++ % 2;
+    const found = DG.step !== 'find' && l.bad, checked = DG.badLines.has(i);
+    const cls = found ? 'bad' : checked ? 'good' : '';
+    const flag = found ? '<span class="flag">⚠️ Aqui está o erro!</span>' : checked ? `<span class="flag">✔ Esta frase está certa.</span>` : '';
+    return `<button class="bub ${side[l.who] ? 'r' : ''} ${cls}" data-act="line" data-v="${i}" ${DG.step !== 'find' || checked ? 'disabled' : ''} aria-label="${l.who}: ${l.t}">
+      <span class="av" style="background:${AV[l.who] || '#ddd'}" aria-hidden="true">${l.who[0]}</span>
+      <span class="bt"><span class="who">${l.who}</span>${l.t}${flag}</span></button>`;
+  }).join('');
+  // feedback das frases certas que o aluno escolheu por engano
+  const fbFind = [...DG.badLines].map(i => `<div class="fb info"><b class="t">💡 «${d.lines[i].who}» tem razão!</b>${d.lines[i].why} <br>Procura outra frase.</div>`).join('');
+  let step = '';
+  if (DG.step === 'find') {
+    step = `<div class="fb info"><b class="t">🕵️ Passo 1 de 2:</b> toca na frase que tem um <b>erro científico</b>.</div>${fbFind}
+      <div class="og-bar"><button class="btn" data-act="dghint"><span aria-hidden="true">💡</span> Preciso de uma pista</button></div>
+      ${DG.hint ? `<div class="fb info">💡 ${d.hint}</div>` : ''}`;
+  } else if (DG.step === 'fix') {
+    const L = 'ABC', opts = DG.optOrder.map(i => d.opts[i]);
+    const fbs = [...DG.badOpts].map(j => `<div class="fb try"><b class="t">💡 Ainda não, mas já aprendeste:</b>${d.opts[j].fb}</div>`).join('');
+    step = `<div class="fb ok"><b class="t">🎯 Encontraste o erro!</b>${DG.findTries === 0 ? 'À primeira! ' : ''}(+${DG.findTries === 0 ? 10 : 6} ⭐)</div>
+      <div class="q"><span class="tag">Passo 2 de 2</span><h4>Qual é a correção científica certa?</h4>
+      <div class="opts">${DG.optOrder.map((oi, j) => { const o = d.opts[oi], bad = DG.badOpts.has(oi);
+        return `<button class="opt ${bad ? 'no' : ''}" data-act="fix" data-v="${oi}" ${bad ? 'disabled' : ''}><span class="ol">${bad ? '↺' : L[j]}</span><span>${o.t}</span></button>`; }).join('')}</div>
+      <div aria-live="polite">${fbs}</div></div>`;
+  } else {
+    step = `<div class="fb ok explain"><b class="t">🌟 Muito bem! Correção certa (+${DG.fixTries === 0 ? 10 : 5} ⭐)</b>
+        <span class="full-only">${d.why}</span>
+        <ul class="pict easy-only">${d.easy.map(f => `<li><span class="pic" aria-hidden="true">${f[0]}</span>${f[1]}</li>`).join('')}</ul></div>
+      <div class="og-bar"><button class="btn primary big" data-act="dgnext">${DG.i + 1 < n ? 'Seguinte ➜' : '🏁 Ver o resumo'}</button></div>`;
+  }
+  setHTML($('#gameBody'), `
+    <div class="card">
+      <h3>🕵️ Detetive de erros · diálogo ${DG.i + 1} de ${n}</h3>
+      ${bar}
+      <p class="full-only"><b>Tema:</b> ${d.tema}. Lê a conversa entre os alunos. <b>Uma</b> das frases tem um erro científico.</p>
+      <div class="chat" role="group" aria-label="Conversa entre alunos">${lines}</div>
+      <div id="dgStep" aria-live="polite">${step}</div>
+      <p><small>Pontos nesta ronda: ⭐ ${DG.pts} · Nunca perdes pontos: os enganos só te ensinam!</small></p>
+    </div>`);
+}
+function dgLine(i) {
+  const d = dgCur(), l = d.lines[i];
+  if (DG.step !== 'find' || DG.badLines.has(i)) return;
+  if (l.bad) {
+    const pts = DG.findTries === 0 ? 10 : 6;
+    if (DG.findTries === 0) DG.first++;
+    addPoints(pts, `${d.id}:find`); DG.pts += pts; DG.step = 'fix'; say('Encontraste o erro!');
+  } else { DG.findTries++; DG.badLines.add(i); say('Essa frase está certa. Procura outra.'); }
+  dgRender();
+}
+function dgFix(oi) {
+  const d = dgCur(), o = d.opts[oi];
+  if (DG.step !== 'fix' || DG.badOpts.has(oi)) return;
+  if (o.ok) {
+    const pts = DG.fixTries === 0 ? 10 : 5;
+    addPoints(pts, `${d.id}:fix`); DG.pts += pts; DG.step = 'done'; S.dialogs[d.id] = true; save(); updateGameChips(); say('Correção certa!');
+  } else { DG.fixTries++; DG.badOpts.add(oi); say('Ainda não. ' + o.fb); }
+  dgRender();
+}
+function dgNext() {
+  if (DG.i + 1 < DIALOGS.length) { DG.i++; dgStart(); dgRender(); window.scrollTo({ top: $('#panel-jogo').offsetTop - 20, behavior: PR.calm ? 'auto' : 'smooth' }); }
+  else { DG.fin = true; dgRender(); }
+}
+function dgSummary() {
+  const n = DIALOGS.length;
+  setHTML($('#gameBody'), `
+    <div class="card">
+      <h3>🏁 Missão cumprida, detetive!</h3>
+      <div class="fb ok"><b class="t">🎉 Analisaste ${n} diálogos.</b>Descobriste <b>${DG.first}</b> erro${DG.first === 1 ? '' : 's'} à primeira e ganhaste <b>⭐ ${DG.pts}</b> nesta ronda.</div>
+      <div class="fb info"><b class="t">📌 Ideias-chave para levar</b><ul>
+        <li>As estrelas que vês estão quase todas na <b>Via Láctea</b>, no nosso bairro galáctico.</li>
+        <li>O <b>ano-luz</b> mede distância, não tempo; vemos os astros como eram no passado.</li>
+        <li>Os níveis do endereço cósmico encaixam-se como <b>bonecas russas</b>.</li>
+        <li>O Universo observável está centrado em quem observa: <b>não se conhece um centro</b>.</li></ul></div>
+      <div class="og-bar"><button class="btn primary big" data-act="dgnew"><span aria-hidden="true">🔁</span> Jogar outra vez</button><button class="btn big" data-act="mode" data-v="order"><span aria-hidden="true">🪆</span> Ir ordenar a morada</button></div>
+    </div>`);
+}
+
+/* =====================================================================
+   PARTE 8 — EVENTOS E ARRANQUE
+   Um único «click» delegado trata de todos os botões (data-act).
+   ===================================================================== */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) { if (TAB === 'jogo' && GAME === 'order' && $('#ogArea') && $('#ogArea').contains(e.target)) ogClick(e); return; }
+  const act = b.dataset.act, v = b.dataset.v;
+  switch (act) {
+    case 'tab': showTab(v); break;
+    case 'easy': PR.easy = !PR.easy; save(); applyPrefs(); say(PR.easy ? 'Leitura Fácil ligada.' : 'Leitura Fácil desligada.'); break;
+    case 'a11y': { const p = $('#a11y'), open = p.hidden; p.hidden = !open; b.setAttribute('aria-expanded', open); break; }
+    case 'theme': PR.theme = v; save(); applyPrefs(); break;
+    case 'fs': PR.fs = Math.max(-2, Math.min(4, PR.fs + (+v))); save(); applyPrefs(); break;
+    case 'dys': PR.dys = !PR.dys; save(); applyPrefs(); break;
+    case 'calm': PR.calm = !PR.calm; save(); applyPrefs(); break;
+    case 'reset-ask': setHTML($('#resetBox'), `<span>Apagar pontos e progresso?</span><button class="btn primary" data-act="reset-yes">Sim, recomeçar</button><button class="btn" data-act="reset-no">Não</button>`); break;
+    case 'reset-no': setHTML($('#resetBox'), `<button class="btn" data-act="reset-ask">Recomeçar do zero</button>`); break;
+    case 'reset-yes':
+      Object.assign(S, { points: 0, awarded: {}, seen: [], astros: {}, order: { done: false }, dialogs: {} }); save();
+      showPoints(); ogNew(); DG.order = []; AN = null; $('#lightBody').innerHTML = ''; renderAstroPicker(); updateGameChips();
+      goLevel(1, { silent: true }); GAME === 'order' ? ogRender() : dgRender();
+      setHTML($('#resetBox'), `<button class="btn" data-act="reset-ask">Recomeçar do zero</button>`); say('Progresso apagado.'); break;
+    // Módulo 1
+    case 'zin': goLevel(level - 1); break;
+    case 'zout': goLevel(level + 1); break;
+    case 'lvl': goLevel(+v); break;
+    case 'trip': toggleTrip(); break;
+    // Módulo 2
+    case 'astro': pickAstro(v); break;
+    case 'play': playLight(); break;
+    case 'reveal': revealLight(true); break;
+    case 'q1': answerQ1(+v); break;
+    case 'q2': answerQ2(+v); break;
+    // Módulo 3
+    case 'mode': setMode(v); break;
+    case 'ogcheck': ogCheck(); break;
+    case 'oghint': OG.hint = Math.min(4, OG.hint + 1); ogRender(); break;
+    case 'ognew': ogNew(); ogRender(); break;
+    case 'line': dgLine(+v); break;
+    case 'dghint': DG.hint = true; dgRender(); break;
+    case 'fix': dgFix(+v); break;
+    case 'dgnext': dgNext(); break;
+    case 'dgnew': dgNew(); dgRender(); break;
+  }
+});
+/* Slider do zoom */
+$('#zoomRange').addEventListener('input', e => goLevel(+e.target.value));
+/* Setas esquerda/direita nos separadores */
+$('.tabs').addEventListener('keydown', e => {
+  const ids = ['zoom', 'luz', 'jogo'], i = ids.indexOf(TAB);
+  if (e.key === 'ArrowRight') { e.preventDefault(); showTab(ids[(i + 1) % 3], true); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); showTab(ids[(i + 2) % 3], true); }
+});
+/* Arrastar cartas (Módulo 3A) */
+document.addEventListener('pointerdown', dragDown);
+document.addEventListener('pointermove', dragMove, { passive: false });
+document.addEventListener('pointerup', dragUp);
+document.addEventListener('pointercancel', e => { if (drag && drag.ghost) drag.ghost.remove(); if (drag) { drag.el.classList.remove('dragging'); drag = null; } });
+
+/* ---- Arranque ---- */
+applyPrefs();
+showPoints();
+initZoom();
+renderAstroPicker();
+$('#lightBody').innerHTML = `<div class="card empty"><div class="ei" aria-hidden="true">👆</div><p><b>Escolhe um astro</b> para começares a viagem no tempo.</p></div>`;
+ogNew(); ogRender(); updateGameChips();
+
+})();
+</script>
+</body>
+</html>
